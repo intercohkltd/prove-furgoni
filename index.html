@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#C00000"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Prove furgoni"><title>Modulo prove furgoni · Interco HK</title>
+<style>
+/*
+  Design Read: modulo di campo per chi prova la scala su un furgone (operatore in piedi dietro al veicolo,
+  spesso da telefono o tablet), linguaggio Interco V2 gia usato nel questionario clienti. ENERGY 1 / RHYTHM 2 / MOTION 1.
+  Motivazioni (R-31):
+  - Colore: rosso #C00000 come unico accento, rosato #FDF3F3 per le sezioni di misura, antracite #2B2B2B per il testo.
+  - Font: Helvetica/Arial come nei documenti Interco.
+  - Struttura: le sezioni seguono l'ordine reale della prova (veicolo, fori scala, porta, quota H, ganci, esito) e i campi
+    sono quelli delle slide "Info_scala" e del foglio "Lista rilievi furgoni" (Modulo rilievi).
+  - Immagini: solo quelle delle slide, accanto al campo che spiegano.
+  - Motivo d'identita: filetto rosso sotto i titoli, bordo rosso sulle schede di misura. Nessuna ombra, nessun gradiente.
+  - Tema: chiaro/scuro automatico; in stampa sempre chiaro, su A4.
+*/
+:root{--red:#C00000;--red-deep:#9C1B1B;--tint:#FDF3F3;--ink:#2B2B2B;--muted:#5C5C5C;--line:#C9C9C9;--bg:#FFFFFF;--field:#FFFFFF;--ok:#1E6B3A;--err:#B3261E}
+@media (prefers-color-scheme:dark){:root{--red:#FF7A7A;--red-deep:#FF9A9A;--tint:#221A1A;--ink:#EDEDED;--muted:#A8A8A8;--line:#4A4444;--bg:#161616;--field:#1E1E1E;--ok:#7BD99A;--err:#FF8A80}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 64px}
+.side{position:fixed;left:0;top:0;bottom:0;width:8px;background:#C00000}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px 0 8px}
+header.top img{width:150px;height:auto;aspect-ratio:400/144}
+.logo-dark{display:none}
+@media (prefers-color-scheme:dark){.logo-light{display:none}.logo-dark{display:block}}
+.pid{font-size:14px;color:var(--muted);text-align:right}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.15;color:var(--red-deep);margin:28px 0 8px;font-weight:700}
+.lead{color:var(--muted);margin:0;max-width:62ch}
+.rule{display:block;width:72px;height:2px;background:var(--red);margin:16px 0 0;border:0}
+section.block{margin:44px 0 0}
+section.block h2{font-size:21px;margin:0;display:flex;gap:12px;align-items:baseline}
+section.block h2 .n{color:var(--red-deep);font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:15px;margin:6px 0 0}
+label.field,.lbl{display:block;font-weight:600;margin:18px 0 6px}
+.opt{font-weight:400;color:var(--muted);font-size:14px}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-height:44px}
+textarea{min-height:100px;resize:vertical}
+input:hover,select:hover,textarea:hover{border-color:var(--muted)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.choice:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+input[readonly]{background:var(--tint);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.choice{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:4px;cursor:pointer;background:var(--field)}
+.choice:hover{border-color:var(--muted)}
+.choice input{width:20px;height:20px;accent-color:#C00000;margin:0;cursor:pointer}
+.choice:has(input:checked){border-color:var(--red);background:var(--tint);font-weight:600}
+.card{border-top:3px solid var(--red);background:var(--tint);padding:18px 18px 22px;margin-top:18px}
+.card input,.card select{background:var(--field)}
+.fig{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:22px;align-items:start}
+.fig img,.pair img{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
+.fig figure,.pair figure{margin:0}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+@media (max-width:640px){.fig{grid-template-columns:1fr}.fig>figure{max-width:240px}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:640px){.pair{grid-template-columns:1fr}}
+.ref{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.ref b{color:var(--ink)}
+.diff{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.diff.warn{color:var(--err)}
+.esito .choice{flex:1 1 220px}
+.actions{margin:40px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:inherit;cursor:pointer}
+.btn{min-height:48px;padding:12px 22px;border-radius:4px;border:1px solid #C00000;background:#C00000;color:#fff;font-weight:700}
+.btn:hover{background:#9C1B1B;border-color:#9C1B1B}.btn:active{transform:translateY(1px)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:600}
+.btn-ghost:hover{background:var(--tint);border-color:var(--muted)}
+.msg{margin-top:24px;padding:12px 14px;border:1px solid var(--err);color:var(--err);border-radius:4px;font-weight:600}
+.msg[hidden]{display:none}
+.msg.okmsg{border-color:var(--ok);color:var(--ok)}
+.invalid{border-color:var(--err)!important}
+footer{margin-top:48px;color:var(--muted);font-size:13px}
+@media print{
+  :root{--bg:#fff;--ink:#2B2B2B;--tint:#FDF3F3;--muted:#5C5C5C;--line:#999;--field:#fff;--red:#C00000;--red-deep:#9C1B1B}
+  .side,.actions,.msg{display:none!important}
+  .logo-dark{display:none!important}.logo-light{display:block!important}
+  body{font-size:11pt}.wrap{padding:0;max-width:none}
+  section.block{margin-top:20px;break-inside:avoid}
+  .card{break-inside:avoid}
+  h1{margin-top:12px}
+  @page{size:A4;margin:14mm}
+}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:14px}
+.pill{padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.pill.on{border-color:var(--ok);color:var(--ok)}.pill.off,.pill.warn{border-color:var(--err);color:var(--err);font-weight:600}
+.bar .sp{flex:1}.bar button{min-height:36px;padding:4px 12px;font-size:14px}
+.qbox{margin-top:24px;border:1px solid var(--line);border-top:3px solid var(--red);padding:14px 16px;background:var(--tint)}
+.qbox h2{font-size:18px;margin:0 0 8px}.qbox ul{list-style:none;margin:0 0 12px;padding:0}
+.qbox li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.bad{color:var(--err);font-size:14px}
+dialog{border:1px solid var(--line);border-top:3px solid var(--red);border-radius:0;background:var(--bg);color:var(--ink);padding:24px;max-width:380px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.55)}dialog h2{margin:0 0 4px;font-size:21px}
+#lock::backdrop{background:var(--bg)}
+@media print{.bar,.qbox,dialog{display:none!important}}
+</style>
+</head>
+<body>
+<div class="side" aria-hidden="true"></div>
+<div class="wrap">
+<header class="top">
+  <div><img class="logo-light" src="logo-interco-black.png" alt="Interco Hong Kong Ltd." width="150" height="54"><img class="logo-dark" src="logo-interco-white.png" alt="Interco Hong Kong Ltd." width="150" height="54"></div>
+  
+</header>
+<div class="msg okmsg" id="upd" role="status" hidden>Nuova versione pronta. <button type="button" class="btn btn-ghost" id="updbtn" style="min-height:36px;padding:4px 12px">Aggiorna</button></div>
+<div class="bar"><span class="pill" id="st"></span><span class="pill" id="qn"></span><span class="sp"></span><span class="opt" id="acct"></span><button type="button" class="btn btn-ghost" id="biobtn" hidden></button><button type="button" class="btn btn-ghost" id="logout">Esci</button></div>
+<h1>Modulo prove furgoni</h1>
+<hr class="rule">
+
+<form id="f" novalidate>
+
+<section class="block" aria-labelledby="s1">
+  <h2 id="s1"><span class="n">01</span>Veicolo</h2>
+  <div class="grid2">
+    <div><label class="field" for="data">Data</label><input type="date" id="data" name="data" required></div>
+    <div><label class="field" for="operatore">Operatore</label><input type="text" id="operatore" name="operatore" placeholder="Il tuo nome" autocomplete="name" required></div>
+    <div><label class="field" for="marca">Marca</label><select id="marca" name="marca" required><option value="">Scegli la marca</option></select></div>
+    <div><label class="field" for="modello">Modello</label><select id="modello" name="modello" required disabled><option value="">Scegli prima la marca</option></select></div>
+  </div>
+  <span class="lbl" id="lh">Altezza del veicolo <span class="opt">come da lista</span></span>
+  <div class="choices" id="hbox" role="radiogroup" aria-labelledby="lh"><span class="hint">Scegli prima il modello.</span></div>
+  <div class="grid2">
+    <div><label class="field" for="targa">Targa</label><input type="text" id="targa" name="targa" placeholder="Targa" autocapitalize="characters" required></div>
+    <div><label class="field" for="serie">Serie di produzione</label><input type="text" id="serie" name="serie" placeholder="Anno o serie del modello" required></div>
+  </div>
+  <label class="field" for="vin">Telaio (VIN) <span class="opt">facoltativo</span></label>
+  <input type="text" id="vin" name="vin" placeholder="17 caratteri" autocapitalize="characters" maxlength="17">
+</section>
+
+<section class="block" aria-labelledby="s2">
+  <h2 id="s2"><span class="n">02</span>Fori della scala usati</h2>
+  <p class="hint">Si indica sempre il foro più esterno. Fori superiori T1–T10, inferiori B1–B10. Il sistema inferiore conviene lasciarlo sempre in B7.</p>
+  <div class="card">
+    <div class="fig">
+      <div>
+        <div class="grid2">
+          <div><label class="field" for="foroSup">Foro punto superiore</label><select id="foroSup" name="foroSup" required><option value="">Scegli</option><option>T1</option><option>T2</option><option>T3</option><option>T4</option><option>T5</option><option>T6</option><option>T7</option><option>T8</option><option>T9</option><option>T10</option></select></div>
+          <div><label class="field" for="foroInf">Foro punto inferiore</label><select id="foroInf" name="foroInf" required><option value="">Scegli</option><option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option><option>B6</option><option selected>B7</option><option>B8</option><option>B9</option><option>B10</option></select></div>
+        </div>
+        <div class="pair">
+          <figure><img src="fori-superiori.png" alt="Fori superiori T1, T2, T3 sul montante della scala" width="640" height="640" loading="lazy"><figcaption>Fori superiori: T1 è il più esterno.</figcaption></figure>
+          <figure><img src="foro-inferiore.png" alt="Foro inferiore B7 sul montante della scala" width="690" height="690" loading="lazy"><figcaption>Posizione consigliata del sistema inferiore: B7.</figcaption></figure>
+        </div>
+      </div>
+      <figure><img src="scala-fori.png" alt="Scala intera con i fori T1, T2, T3, T10 in alto e B1, B2, B3, B10 in basso" width="344" height="777" loading="lazy"><figcaption>Posizione dei fori sulla scala.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="s3">
+  <h2 id="s3"><span class="n">03</span>Misure della porta posteriore</h2>
+  <p class="hint">Da prendere a ogni prova. L1 e L2 larghezza superiore e inferiore; H1 altezza centrale, H2 altezza laterale; S1 e S2 spessore superiore e inferiore con il calibro.</p>
+  <div class="card">
+    <div class="fig">
+      <div>
+        <div class="grid2">
+          <div><label class="field" for="H1">H1 · altezza centrale</label><input type="number" inputmode="decimal" step="any" min="0" id="H1" name="H1" placeholder="mm"></div><div><label class="field" for="H2">H2 · altezza laterale</label><input type="number" inputmode="decimal" step="any" min="0" id="H2" name="H2" placeholder="mm"></div>
+          <div><label class="field" for="L1">L1 · larghezza superiore</label><input type="number" inputmode="decimal" step="any" min="0" id="L1" name="L1" placeholder="mm"></div><div><label class="field" for="L2">L2 · larghezza inferiore</label><input type="number" inputmode="decimal" step="any" min="0" id="L2" name="L2" placeholder="mm"></div>
+          <div><label class="field" for="S1">S1 · spessore superiore <span class="opt">calibro</span></label><input type="number" inputmode="decimal" step="any" min="0" id="S1" name="S1" placeholder="mm"></div><div><label class="field" for="S2">S2 · spessore inferiore <span class="opt">calibro</span></label><input type="number" inputmode="decimal" step="any" min="0" id="S2" name="S2" placeholder="mm"></div>
+        </div>
+      </div>
+      <figure><img src="porta-misure.png" alt="Porta posteriore con le quote L1, L2, H1 e H2" width="318" height="737" loading="lazy"><figcaption>Dove si misurano L1, L2, H1, H2.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="s4">
+  <h2 id="s4"><span class="n">04</span>Quota H</h2>
+  <p class="hint">Confronto tra la quota misurata e l'altezza della porta posteriore doppia indicata nella lista.</p>
+  <div class="grid2">
+    <div><label class="field" for="qh">Quota H rilevata</label><input type="number" inputmode="decimal" step="any" min="0" id="qh" name="qh" placeholder="mm"></div>
+    <div><label class="field" for="qdb">Quota H da database <span class="opt">mm</span></label><input type="text" id="qdb" name="qdb" readonly placeholder="Si compila con il modello"></div>
+  </div>
+  <p class="ref">Differenza: <span class="diff" id="diff">in attesa dei due valori</span></p>
+  <p class="ref" id="dbnote"></p>
+</section>
+
+<section class="block" aria-labelledby="s5">
+  <h2 id="s5"><span class="n">05</span>Ganci utilizzati</h2>
+  <p class="ref" id="ganciRef"></p>
+  <div class="grid2">
+    <div><span class="lbl" id="lgs">Gancio superiore</span>
+      <div class="choices" role="radiogroup" aria-labelledby="lgs"><label class="choice"><input type="radio" name="gs" value="Standard">Standard</label><label class="choice"><input type="radio" name="gs" value="Speciale">Speciale</label></div>
+      <label class="field" for="gsc">Codice se speciale</label><input type="text" id="gsc" name="gsc" placeholder="Codice del gancio"></div>
+    <div><span class="lbl" id="lgi">Gancio inferiore</span>
+      <div class="choices" role="radiogroup" aria-labelledby="lgi"><label class="choice"><input type="radio" name="gi" value="Standard">Standard</label><label class="choice"><input type="radio" name="gi" value="Speciale">Speciale</label></div>
+      <label class="field" for="gic">Codice se speciale</label><input type="text" id="gic" name="gic" placeholder="Codice del gancio"></div>
+  </div>
+</section>
+
+<section class="block esito" aria-labelledby="s6">
+  <h2 id="s6"><span class="n">06</span>Esito della prova</h2>
+  <div class="choices" role="radiogroup" aria-labelledby="s6">
+    <label class="choice"><input type="radio" name="esito" value="Approvata standard">Approvata standard</label>
+    <label class="choice"><input type="radio" name="esito" value="Approvata con ganci speciali">Approvata con ganci speciali</label>
+    <label class="choice"><input type="radio" name="esito" value="Non approvata">Non approvata</label>
+  </div>
+  <label class="field" for="note">Note</label>
+  <textarea id="note" name="note" placeholder="Interferenze, spoiler, serigrafie, tutto ciò che serve per la lista applicabilità"></textarea>
+</section>
+
+<div class="msg" id="err" role="alert" hidden></div>
+<div class="msg okmsg" id="ok" role="status" hidden></div>
+<div class="actions">
+  <button type="button" class="btn" id="save">Salva la prova</button>
+  <button type="button" class="btn btn-ghost" id="print">Stampa o PDF</button>
+  <button type="button" class="btn btn-ghost" id="reset">Nuova prova</button>
+</div>
+<div class="msg" id="listmsg" role="alert" hidden>La lista dei veicoli non è ancora sul dispositivo. Collegati alla rete una volta e riapri l’app.</div>
+<div class="qbox" id="qbox" hidden><h2>Prove da inviare</h2><ul id="qlist"></ul><button type="button" class="btn btn-ghost" id="sendnow">Invia ora</button></div>
+</form>
+<footer>Interco Hong Kong Ltd. · le prove si salvano sul dispositivo e si inviano al database appena c’è rete.</footer>
+</div>
+
+<dialog id="login"><form id="lform" method="dialog"><h2>Accedi</h2><p class="hint">Account dell’operatore. Serve la rete solo per il primo accesso.</p>
+<div class="msg" id="lmsg" role="alert" hidden></div>
+<label class="field" for="lemail">Email</label><input type="email" id="lemail" autocomplete="username" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
+<label class="field" for="lpw">Password</label><input type="password" id="lpw" autocomplete="current-password" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
+<div class="actions" style="margin-top:20px"><button class="btn" id="lgo" type="submit">Accedi</button><button type="button" class="btn btn-ghost" id="lcancel" hidden>Chiudi</button></div>
+<p style="margin:16px 0 0"><button type="button" id="lforgot" style="background:none;border:0;padding:8px 0;color:var(--red-deep);text-decoration:underline;font:inherit">Password dimenticata o primo accesso</button></p></form></dialog>
+<dialog id="pwdlg"><form id="pform" method="dialog"><h2>Scegli la tua password</h2><p class="hint">Almeno 8 caratteri. La userai per entrare in app.</p>
+<div class="msg" id="pwerr" role="alert" hidden></div>
+<label class="field" for="pw1">Nuova password</label><input type="password" id="pw1" autocomplete="new-password" minlength="8" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
+<label class="field" for="pw2">Ripeti la password</label><input type="password" id="pw2" autocomplete="new-password" minlength="8" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
+<div class="actions" style="margin-top:20px"><button class="btn" type="submit">Salva la password</button></div></form></dialog>
+<dialog id="namedlg"><form id="nform" method="dialog"><h2>Come ti chiami?</h2><p class="hint">Il nome compare nell’app e riempie da solo il campo Operatore.</p>
+<label class="field" for="nname">Nome</label><input type="text" id="nname" autocomplete="given-name" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
+<div class="actions" style="margin-top:20px"><button class="btn" type="submit">Continua</button></div></form></dialog>
+<dialog id="biooffer"><h2>Accesso con impronta o volto</h2><p class="hint">Dalla prossima volta entri con impronta o volto invece della password. Vale solo su questo dispositivo.</p>
+<div class="msg" id="berr" role="alert" hidden></div>
+<div class="actions" style="margin-top:20px"><button class="btn" id="bon" type="button">Attiva</button><button type="button" class="btn btn-ghost" id="boff">Non ora</button></div></dialog>
+<dialog id="lock"><h2>App bloccata</h2><p class="hint">Sblocca con impronta o volto.</p>
+<div class="msg" id="lerr" role="alert" hidden></div>
+<div class="actions" style="margin-top:20px"><button class="btn" id="lbio" type="button">Sblocca</button><button type="button" class="btn btn-ghost" id="lpass">Usa la password</button></div></dialog>
+<script>
+const SB='https://fjylhegkfusbmmruejyf.supabase.co',KEY='sb_publishable_qOhPO7yX9Vj9o7lFy8NjQA_CKUuy-NI';
+const $=id=>document.getElementById(id);
+/* ---------- archivio locale: coda prove in IndexedDB ---------- */
+const idb=new Promise((res,rej)=>{const q=indexedDB.open('prove-furgoni',1);q.onupgradeneeded=()=>q.result.createObjectStore('coda',{keyPath:'client_uuid'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function tx(mode,fn){const db=await idb;return new Promise((res,rej)=>{const t=db.transaction('coda',mode),s=t.objectStore('coda'),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const qAll=()=>tx('readonly',s=>s.getAll()).then(a=>(a||[]).sort((x,y)=>x._t-y._t));
+const qPut=o=>tx('readwrite',s=>s.put(o));
+const qDel=k=>tx('readwrite',s=>s.delete(k));
+/* ---------- sessione e rete ---------- */
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),del:k=>localStorage.removeItem(k)};
+let ses=ls.get('pf_session');
+function saveSes(j){ses={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email)||(ses&&ses.email)||'',name:(j.user&&j.user.user_metadata&&j.user.user_metadata.name)||(ses&&ses.email&&j.user&&ses.email===j.user.email&&ses.name)||'',since:(ses&&ses.since)||Date.now()};ls.set('pf_session',ses)}
+async function authCall(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error_description||j.msg||j.message||('Errore '+r.status));e.status=r.status;throw e}return j}
+let refreshing=null;
+const MAXAGE=3600e3;
+function expiredSes(){return !!ses&&Date.now()-(ses.since||0)>MAXAGE}
+function fresh(){ses.since=Date.now();ls.set('pf_session',ses)}
+async function token(){ /* lancia 'AUTH' se serve un nuovo accesso, 'NET' se manca la rete */
+  if(!ses||expiredSes())throw new Error('AUTH');
+  if(ses.expires_at-60>Date.now()/1000)return ses.access_token;
+  if(!refreshing)refreshing=(async()=>{try{saveSes(await authCall('token?grant_type=refresh_token',{refresh_token:ses.refresh_token}));return ses.access_token}
+    catch(e){if(e.status===400||e.status===401||e.status===403)throw new Error('AUTH');throw new Error('NET')}
+    finally{refreshing=null}})();
+  return refreshing}
+async function rest(path,opt){const t=await token();let r;
+  try{r=await fetch(SB+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign({apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},opt&&opt.headers)}))}catch(e){throw new Error('NET')}
+  return r}
+/* ---------- lista veicoli (copia locale per lavorare senza rete) ---------- */
+const SEL='ordine,costruttore_gruppo,marca,modello,anno_inizio_generazione,altezza_codice,altezza_porta_posteriore_mm,porta_posteriore_doppia,gemelli_basi_comuni,affidabilita_dato,note_lista,fascia_altezza,prec_altezza_totale_rilevata,prec_tipologia_aggancio_superiore,prec_profondita_spoiler,prec_gancio_superiore,prec_gancio_inferiore';
+let DB=[];
+function setLista(rows){DB=rows.map(r=>({m:r.marca,mo:r.modello,y:r.anno_inizio_generazione,h:r.altezza_codice,mm:r.altezza_porta_posteriore_mm,f:r.fascia_altezza||'',gs:r.prec_gancio_superiore||'',gi:r.prec_gancio_inferiore||'',tot:r.prec_altezza_totale_rilevata||'',a:r.affidabilita_dato||'',row:r}));
+  const m=$('marca').value;fillMarche();if(m){$('marca').value=m}}
+async function loadLista(){const r=await rest('prove_furgoni?client_uuid=is.null&altezza_codice=not.is.null&select='+SEL+'&order=ordine',{});
+  if(r.status===401||r.status===403)throw new Error('AUTH');if(!r.ok)throw new Error('SRV');
+  const rows=await r.json();ls.set('pf_lista',rows);ls.set('pf_lista_t',Date.now());setLista(rows)}
+/* ---------- modulo ---------- */
+const selM=$('marca'),selMo=$('modello'),hbox=$('hbox');
+function fillMarche(){const cur=selM.value;selM.length=1;[...new Set(DB.map(r=>r.m))].forEach(x=>selM.add(new Option(x,x)));selM.value=cur}
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function modelli(){const m=selM.value;selMo.length=1;
+  hbox.innerHTML='<span class="hint">Scegli prima il modello.</span>';
+  if(!m){selMo.disabled=true;selMo.options[0].text='Scegli prima la marca';ref();return}
+  selMo.disabled=false;selMo.options[0].text='Scegli il modello';
+  [...new Set(DB.filter(r=>r.m===m).map(r=>r.mo))].forEach(x=>selMo.add(new Option(x,x)));ref();}
+function altezze(){const rs=DB.filter(r=>r.m===selM.value&&r.mo===selMo.value);
+  hbox.innerHTML=rs.map(r=>'<label class="choice"><input type="radio" name="altezza" value="'+r.h+'"'+(rs.length===1?' checked':'')+'>'+r.h+(r.mm?' · '+r.mm+' mm':'')+'</label>').join('')||'<span class="hint">Nessuna versione in lista.</span>';
+  hbox.querySelectorAll('input').forEach(i=>i.addEventListener('change',ref));ref();}
+function cur(){return DB.find(r=>r.m===selM.value&&r.mo===selMo.value&&r.h===(document.querySelector('input[name=altezza]:checked')||{}).value)}
+function ref(){const r=cur();
+  $('qdb').value=r&&r.mm?r.mm:'';
+  $('dbnote').textContent=r?(r.mm?'Affidabilità del dato: '+(r.a||'non indicata')+'. Fascia '+(r.f||'n.d.')+'.':'Per questa versione la lista non riporta la quota: confronta con la scheda tecnica del costruttore.'):'';
+  const g=[];if(r&&r.gs)g.push('<b>Superiore previsto:</b> '+esc(r.gs));if(r&&r.gi)g.push('<b>Inferiore previsto:</b> '+esc(r.gi));
+  $('ganciRef').innerHTML=g.length?'Dalla lista: '+g.join(' · ')+(r.tot?' · altezza totale rilevata '+esc(r.tot):''):(r?'Per questa versione la lista non riporta ancora i ganci provati.':'');
+  diff();}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function dnum(){const a=parseFloat($('qh').value),b=parseFloat($('qdb').value);return isNaN(a)||isNaN(b)?null:Math.round((a-b)*10)/10}
+function diff(){const x=dnum(),d=$('diff');
+  if(x===null){d.textContent='in attesa dei due valori';d.className='diff';return}
+  d.textContent=(x>0?'+':'')+x+' mm';d.className='diff'+(Math.abs(x)>50?' warn':'');}
+selM.addEventListener('change',modelli);selMo.addEventListener('change',altezze);$('qh').addEventListener('input',diff);
+const REQ=['data','operatore','marca','modello','targa','serie','foroSup','foroInf'];
+function val(n){const e=document.querySelector('[name='+n+']:checked');if(e)return e.value;const i=$(n);return i?i.value:''}
+function check(){const miss=[];
+  REQ.forEach(i=>{const e=$(i);const bad=!e.value.trim();e.classList.toggle('invalid',bad);if(bad)miss.push(e.labels[0].firstChild.textContent.trim())});
+  if(selMo.value&&!val('altezza'))miss.push('Altezza del veicolo');
+  if(!val('esito'))miss.push('Esito della prova');
+  const e=$('err');if(miss.length){e.hidden=false;e.textContent='Manca: '+miss.join(', ')+'.';return false}e.hidden=true;return true}
+const T=v=>{v=String(v==null?'':v).trim();return v===''?null:v};
+const N=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x};
+function build(){const L=cur(),rec=Object.assign({},L.row);
+  return Object.assign(rec,{client_uuid:crypto.randomUUID(),
+    data_prova:T(val('data')),operatore:T(val('operatore')),targa:T(val('targa').toUpperCase().replace(/\s+/g,'')),serie_produzione:T(val('serie')),vin:T(val('vin').toUpperCase()),
+    foro_superiore:T(val('foroSup')),foro_inferiore:T(val('foroInf')),
+    h1_mm:N($('H1').value),h2_mm:N($('H2').value),l1_mm:N($('L1').value),l2_mm:N($('L2').value),s1_mm:N($('S1').value),s2_mm:N($('S2').value),
+    quota_h_rilevata_mm:N($('qh').value),quota_h_database_mm:N($('qdb').value),differenza_mm:dnum(),
+    gancio_superiore_tipo:T(val('gs')),gancio_superiore_codice:T(val('gsc')),gancio_inferiore_tipo:T(val('gi')),gancio_inferiore_codice:T(val('gic')),
+    esito:T(val('esito')),note:T(val('note'))})}
+function resetForm(keep){const op=(ses&&ses.name)||$('operatore').value;HTMLFormElement.prototype.reset.call($('f'));modelli();$('data').value=today();$('foroInf').value='B7';if(keep)$('operatore').value=op;$('err').hidden=true;document.querySelectorAll('.invalid').forEach(x=>x.classList.remove('invalid'));diff();clearDraft()}
+$('save').addEventListener('click',async()=>{$('ok').hidden=true;if(!check())return;
+  const rec=build();
+  try{await qPut({client_uuid:rec.client_uuid,_t:Date.now(),_err:null,rec})}catch(e){const m=$('err');m.hidden=false;m.textContent='Non riesco a salvare sul dispositivo: '+e.message;return}
+  resetForm(true);await render();
+  $('ok').hidden=false;$('ok').textContent='Prova salvata sul dispositivo ('+rec.targa+'). '+(navigator.onLine?'Invio in corso…':'Senza rete: sarà inviata appena torna la connessione.');
+  window.scrollTo({top:0,behavior:'smooth'});sync();});
+$('print').addEventListener('click',()=>window.print());
+$('reset').addEventListener('click',()=>{if(!emptyDraft(getDraft())&&!confirm('Cancellare i dati inseriti in questa prova?'))return;resetForm(false)});
+/* ---------- bozza: la prova in corso non si perde mai ---------- */
+const FIELDS=['data','operatore','targa','serie','vin','foroSup','foroInf','H1','H2','L1','L2','S1','S2','qh','gsc','gic','note'];
+function getDraft(){const d={marca:selM.value,modello:selMo.value,altezza:val('altezza'),gs:val('gs'),gi:val('gi'),esito:val('esito')};FIELDS.forEach(i=>d[i]=$(i).value);return d}
+function emptyDraft(d){return !(d.marca||d.targa||d.serie||d.vin||d.H1||d.H2||d.L1||d.L2||d.S1||d.S2||d.qh||d.gs||d.gi||d.esito||d.gsc||d.gic||d.note)}
+let dt,draftDone=false;
+function saveDraft(){clearTimeout(dt);const d=getDraft();if(emptyDraft(d))ls.del('pf_draft');else ls.set('pf_draft',d)}
+function clearDraft(){clearTimeout(dt);ls.del('pf_draft')}
+$('f').addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(saveDraft,300)});
+$('f').addEventListener('change',()=>{clearTimeout(dt);dt=setTimeout(saveDraft,300)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});addEventListener('pagehide',saveDraft);
+function restoreDraft(){if(draftDone)return;const d=ls.get('pf_draft');if(!d)return;if(d.marca&&!DB.some(r=>r.m===d.marca))return;draftDone=true;
+  FIELDS.forEach(i=>{if(d[i]!=null&&d[i]!=='')$(i).value=d[i]});
+  if(d.marca){selM.value=d.marca;modelli();if(d.modello){selMo.value=d.modello;altezze();if(d.altezza){const r=document.querySelector('input[name=altezza][value="'+d.altezza+'"]');if(r)r.checked=true;ref()}}}
+  ['gs','gi','esito'].forEach(n=>{if(d[n]){const r=document.querySelector('input[name='+n+'][value="'+d[n]+'"]');if(r)r.checked=true}});
+  diff();$('ok').hidden=false;$('ok').textContent='Ripristinata la prova che stavi compilando.'}
+/* ---------- invio ---------- */
+let syncing=false;
+async function sync(){if(syncing||!ses)return;syncing=true;let authFail=false;
+  try{for(const it of await qAll()){
+    let r;try{r=await rest('prove_furgoni?on_conflict=client_uuid',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(it.rec)})}
+    catch(e){if(e.message==='AUTH')authFail=true;break}
+    if(r.ok){await qDel(it.client_uuid)}
+    else if(r.status===401){authFail=true;break}
+    else{let m='Errore '+r.status;try{const j=await r.json();m=j.message||m}catch(e){}it._err=m;await qPut(it)}}
+    if(!authFail&&navigator.onLine&&Date.now()-(ls.get('pf_lista_t')||0)>3600e3){try{await loadLista()}catch(e){}}
+  }finally{syncing=false}
+  if(authFail){reauth('Sessione scaduta: accedi di nuovo per inviare le prove. Quelle già salvate restano sul dispositivo.')}
+  await render();}
+/* ---------- barra di stato e coda ---------- */
+async function render(){const q=await qAll(),on=navigator.onLine;
+  $('st').className='pill '+(on?'on':'off');$('st').textContent=on?'In linea':'Senza rete';
+  $('qn').textContent=q.length?q.length+(q.length===1?' prova da inviare':' prove da inviare'):'Tutto inviato';
+  $('qn').className='pill'+(q.length?' warn':'');
+  $('acct').textContent=ses?(ses.name||''):'';$('biobtn').hidden=!(BIO_OK||ls.get('pf_bio'));$('biobtn').textContent=ls.get('pf_bio')?'Disattiva impronta/volto':'Attiva impronta/volto';
+  $('qbox').hidden=!q.length;
+  $('qlist').innerHTML=q.map(it=>'<li><span><b>'+esc(it.rec.targa||'')+'</b> · '+esc(it.rec.marca+' '+it.rec.modello+' '+it.rec.altezza_codice)+' · '+esc(it.rec.data_prova||'')+'<br><span class="'+(it._err?'bad':'opt')+'">'+(it._err?'Rifiutata dal server: '+esc(it._err):'In attesa di invio')+'</span></span>'+(it._err?'<button type="button" class="btn btn-ghost" data-del="'+it.client_uuid+'">Elimina</button>':'')+'</li>').join('');
+  $('qlist').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{if(confirm('Eliminare questa prova rifiutata dal server? I dati si perdono.')){await qDel(b.dataset.del);render()}}));}
+$('sendnow').addEventListener('click',()=>{if(!navigator.onLine){$('err').hidden=false;$('err').textContent='Senza rete: l’invio parte da solo appena torna la connessione.';return}sync()});
+addEventListener('online',()=>{render();sync()});addEventListener('offline',render);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+/* ---------- accesso ---------- */
+function openLogin(msg){$('lmsg').textContent=msg||'';$('lmsg').hidden=!msg;$('lemail').value=ls.get('pf_email')||(ses&&ses.email)||$('lemail').value;$('lcancel').hidden=!DB.length;if(!$('login').open)$('login').showModal()}
+$('lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('lgo');b.disabled=true;$('lmsg').hidden=true;
+  try{const em=$('lemail').value.trim(),pw=$('lpw').value;saveSes(await authCall('token?grant_type=password',{email:em,password:pw}));fresh();ls.set('pf_email',em);$('lmsg').className='msg';
+    try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:em,password:pw,name:ses.name||em}))}catch(x){}
+    $('lpw').value='';$('login').close();unlocked=true;await afterLogin();await start()}
+  catch(er){$('lmsg').hidden=false;$('lmsg').textContent=er.status===400?'Email o password non corrette.':(!navigator.onLine||er instanceof TypeError?'Serve la rete per accedere.':er.message)}
+  b.disabled=false});
+$('lcancel').addEventListener('click',()=>$('login').close());
+$('logout').addEventListener('click',async()=>{const n=(await qAll()).length;if(n&&!confirm('Ci sono '+n+' prove non ancora inviate: restano sul dispositivo e partiranno al prossimo accesso. Uscire?'))return;
+  ses=null;ls.del('pf_session');await render();openLogin('')});
+/* ---------- nome, impronta/volto ---------- */
+let BIO_OK=false,unlocked=false,hiddenAt=0;
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function bioAvail(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function bioEnroll(){const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Prove furgoni'},user:{id:rnd(16),name:ses.email||'operatore',displayName:ses.name||'Operatore'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});ls.set('pf_bio',{id:b64(c.rawId)})}
+async function bioCheck(){await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(ls.get('pf_bio').id)}],userVerification:'required',timeout:60000}})}
+function askName(){return new Promise(res=>{$('nname').value='';$('namedlg').showModal();
+  $('nform').onsubmit=async e=>{e.preventDefault();const n=$('nname').value.trim();if(!n)return;ses.name=n;ls.set('pf_session',ses);
+    try{const t=await token();await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({data:{name:n}})})}catch(x){}
+    $('namedlg').close();res()}})}
+function offerBio(){return new Promise(res=>{$('berr').hidden=true;$('biooffer').showModal();
+  $('boff').onclick=()=>{ls.set('pf_bio_no',1);$('biooffer').close();res()};
+  $('bon').onclick=async()=>{try{await bioEnroll();unlocked=true;$('biooffer').close();res()}catch(x){$('berr').hidden=false;$('berr').textContent='Non è stato possibile attivarlo su questo dispositivo.'}}})}
+async function afterLogin(){if(!ses.name)await askName();
+  BIO_OK=await bioAvail();if(BIO_OK&&!ls.get('pf_bio')&&!ls.get('pf_bio_no'))await offerBio()}
+$('biobtn').addEventListener('click',async()=>{if(ls.get('pf_bio')){ls.del('pf_bio');ls.del('pf_bio_no')}else{try{await bioEnroll();unlocked=true}catch(x){}}render()});
+['namedlg','lock','biooffer','pwdlg'].forEach(i=>$(i).addEventListener('cancel',e=>e.preventDefault()));
+function seen(){if(unlocked)ls.set('pf_seen',{t:Date.now(),u:1})}
+async function lockIfNeeded(){if(!ses||!ls.get('pf_bio')||unlocked)return;
+  const s=ls.get('pf_seen');if(s&&s.u&&Date.now()-s.t<300000){unlocked=true;return}
+  await new Promise(res=>{const d=$('lock');const go=async()=>{$('lerr').hidden=true;try{await bioCheck();unlocked=true;d.close();res()}catch(x){$('lerr').hidden=false;$('lerr').textContent='Verifica non riuscita. Riprova.'}};
+    $('lbio').onclick=go;$('lpass').onclick=()=>{ses=null;ls.del('pf_session');unlocked=false;d.close();res()};
+    if(!d.open)d.showModal();go()});seen()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();seen()}else if(ls.get('pf_bio')&&hiddenAt&&Date.now()-hiddenAt>300000){unlocked=false;ls.del('pf_seen');lockIfNeeded()}});
+addEventListener('pagehide',seen);setInterval(seen,20000);
+let reauthing=false;
+async function reauth(msg){if(reauthing||$('login').open||$('pwdlg').open)return;reauthing=true;
+  try{if(ses&&ls.get('pf_bio')&&expiredSes()){unlocked=false;ls.del('pf_seen');await lockIfNeeded();if(ses){fresh();sync()}else openLogin('')}else openLogin(msg)}finally{reauthing=false}}
+function checkExpiry(){if(ses&&expiredSes()&&(navigator.onLine||ls.get('pf_bio')))reauth('Sessione scaduta dopo 60 minuti: accedi di nuovo. Le prove già salvate restano sul dispositivo e partono dopo l’accesso.')}
+setInterval(checkExpiry,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkExpiry()});
+/* ---------- link email (invito / password dimenticata) ---------- */
+async function handleLink(){const p=new URLSearchParams(location.hash.replace(/^#/,''));
+  if(p.get('error')||p.get('error_description')){history.replaceState(null,'',location.pathname+location.search);return 'err'}
+  if(!p.get('access_token'))return null;
+  const j={access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600};
+  history.replaceState(null,'',location.pathname+location.search);
+  try{const r=await fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+j.access_token}});if(!r.ok)throw 0;j.user=await r.json()}catch(e){return 'err'}
+  ses=null;saveSes(j);fresh();return 'ok'}
+function askPassword(){return new Promise(res=>{$('pw1').value=$('pw2').value='';$('pwerr').hidden=true;$('pwdlg').showModal();
+  $('pform').onsubmit=async e=>{e.preventDefault();const a=$('pw1').value;
+    if(a.length<8||a!==$('pw2').value){$('pwerr').hidden=false;$('pwerr').textContent=a.length<8?'Almeno 8 caratteri.':'Le due password non coincidono.';return}
+    try{const t=await token();const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({password:a})});
+      if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.message||('Errore '+r.status))}
+      try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:ses.email,password:a,name:ses.name||ses.email}))}catch(x){}
+      ls.set('pf_email',ses.email);$('pwdlg').close();res()}
+    catch(x){$('pwerr').hidden=false;$('pwerr').textContent=x.message}}})}
+$('lforgot').addEventListener('click',async()=>{const em=$('lemail').value.trim(),m=$('lmsg');m.hidden=false;
+  if(!em){m.className='msg';m.textContent='Scrivi prima la tua email.';return}
+  try{await authCall('recover',{email:em});m.className='msg okmsg';m.textContent='Se l’email è abilitata, ti abbiamo mandato un link per scegliere la password. Aprilo da questo telefono.'}
+  catch(x){m.className='msg';m.textContent=(!navigator.onLine||x instanceof TypeError)?'Serve la rete.':x.message}});
+/* ---------- avvio ---------- */
+async function start(){
+  BIO_OK=await bioAvail();if(ses)await lockIfNeeded();seen();
+  const c=ls.get('pf_lista');if(c)setLista(c);
+  if(ses&&!ses.name)await askName();if(ses&&BIO_OK&&!ls.get('pf_bio')&&!ls.get('pf_bio_no')&&!$('biooffer').open)await offerBio();$('data').value=$('data').value||today();$('operatore').value=$('operatore').value||(ses&&ses.name)||'';
+  restoreDraft();
+  await render();
+  if(!ses){openLogin('');return}
+  if(navigator.onLine){try{await loadLista();restoreDraft()}catch(e){if(e.message==='AUTH'){reauth('Sessione scaduta: accedi di nuovo.');return}}}
+  if(!DB.length){$('listmsg').hidden=false}else $('listmsg').hidden=true;
+  sync();}
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+if('serviceWorker' in navigator)addEventListener('load',()=>{const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});$('updbtn').addEventListener('click',()=>location.reload());return navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})});
+(async()=>{const l=await handleLink();if(l==='ok'){await askPassword();unlocked=true;await afterLogin()}await start();if(l==='err'&&!ses)openLogin('Il link è scaduto o già usato. Scrivi la tua email e tocca «Password dimenticata o primo accesso» per riceverne uno nuovo.')})();
+</script>
+</body>
+</html>
