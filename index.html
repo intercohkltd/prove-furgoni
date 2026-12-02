@@ -96,7 +96,14 @@ footer{margin-top:48px;color:var(--muted);font-size:13px}
 dialog{border:1px solid var(--line);border-top:3px solid var(--red);border-radius:0;background:var(--bg);color:var(--ink);padding:24px;max-width:380px;width:calc(100% - 32px)}
 dialog::backdrop{background:rgba(0,0,0,.55)}dialog h2{margin:0 0 4px;font-size:21px}
 #lock::backdrop{background:var(--bg)}
-@media print{.bar,.qbox,dialog{display:none!important}}
+.foto-bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.thumbs li{position:relative;border:1px solid var(--line);background:var(--field);padding-bottom:8px}
+.thumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.thumbs .num{position:absolute;top:0;left:0;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:2px 9px}
+.thumbs input{width:calc(100% - 16px);margin:8px 8px 0;font:inherit;font-size:14px;padding:6px 8px;min-height:40px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)}
+.thumbs .btn{width:calc(100% - 16px);margin:8px 8px 0;min-height:40px;padding:6px 10px;font-size:14px}
+@media print{.bar,.qbox,dialog,.fotosec{display:none!important}}
 </style>
 </head>
 <body>
@@ -203,6 +210,19 @@ dialog::backdrop{background:rgba(0,0,0,.55)}dialog h2{margin:0 0 4px;font-size:2
   <textarea id="note" name="note" placeholder="Interferenze, spoiler, serigrafie, tutto ciò che serve per la lista applicabilità"></textarea>
 </section>
 
+<section class="block fotosec" aria-labelledby="s7">
+  <h2 id="s7"><span class="n">07</span>Foto <span class="opt">facoltative</span></h2>
+  <p class="hint">Scatta in serie: dopo ogni foto tocca di nuovo «Scatta foto». Le foto restano sul dispositivo e partono insieme alla prova, anche senza rete. Controlla le miniature prima di salvare.</p>
+  <div class="foto-bar">
+    <button type="button" class="btn" id="shot">Scatta foto</button>
+    <button type="button" class="btn btn-ghost" id="pick">Dalla galleria</button>
+  </div>
+  <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="fgal" accept="image/*" multiple hidden>
+  <ul class="thumbs" id="thumbs"></ul>
+  <p class="ref" id="fcount">Nessuna foto allegata.</p>
+</section>
+
 <div class="msg" id="err" role="alert" hidden></div>
 <div class="msg okmsg" id="ok" role="status" hidden></div>
 <div class="actions">
@@ -240,8 +260,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}dialog h2{margin:0 0 4px;font-size:2
 const SB='https://fjylhegkfusbmmruejyf.supabase.co',KEY='sb_publishable_qOhPO7yX9Vj9o7lFy8NjQA_CKUuy-NI';
 const $=id=>document.getElementById(id);
 /* ---------- archivio locale: coda prove in IndexedDB ---------- */
-const idb=new Promise((res,rej)=>{const q=indexedDB.open('prove-furgoni',1);q.onupgradeneeded=()=>q.result.createObjectStore('coda',{keyPath:'client_uuid'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
-async function tx(mode,fn){const db=await idb;return new Promise((res,rej)=>{const t=db.transaction('coda',mode),s=t.objectStore('coda'),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const idb=new Promise((res,rej)=>{const q=indexedDB.open('prove-furgoni',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('coda'))d.createObjectStore('coda',{keyPath:'client_uuid'});if(!d.objectStoreNames.contains('bozza'))d.createObjectStore('bozza',{keyPath:'id'})};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function tx(mode,fn,st='coda'){const db=await idb;return new Promise((res,rej)=>{const t=db.transaction(st,mode),s=t.objectStore(st),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
 const qAll=()=>tx('readonly',s=>s.getAll()).then(a=>(a||[]).sort((x,y)=>x._t-y._t));
 const qPut=o=>tx('readwrite',s=>s.put(o));
 const qDel=k=>tx('readwrite',s=>s.delete(k));
@@ -314,15 +334,42 @@ function build(){const L=cur(),rec=Object.assign({},L.row);
     quota_h_rilevata_mm:N($('qh').value),quota_h_database_mm:N($('qdb').value),differenza_mm:dnum(),
     gancio_superiore_tipo:T(val('gs')),gancio_superiore_codice:T(val('gsc')),gancio_inferiore_tipo:T(val('gi')),gancio_inferiore_codice:T(val('gic')),
     esito:T(val('esito')),note:T(val('note'))})}
-function resetForm(keep){const op=(ses&&ses.name)||$('operatore').value;HTMLFormElement.prototype.reset.call($('f'));modelli();$('data').value=today();$('foroInf').value='B7';if(keep)$('operatore').value=op;$('err').hidden=true;document.querySelectorAll('.invalid').forEach(x=>x.classList.remove('invalid'));diff();clearDraft()}
+/* ---------- foto in serie: restano sul dispositivo finché la prova non è inviata ---------- */
+const MAXF=20;let FOTO=[],busyF=0;
+function compress(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(u);const s=1,c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('compressione non riuscita')),'image/jpeg',0.92)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('immagine non leggibile'))};im.src=u})}
+function prep(file){return /^image\/(jpeg|png|webp)$/.test(file.type)?Promise.resolve(file):compress(file)} /* jpeg, png e webp restano com'erano (qualità originale); altri formati, es. heic, si convertono a piena risoluzione */
+const extOf=t=>({'image/png':'png','image/webp':'webp'})[t]||'jpg';
+const fPut=o=>tx('readwrite',s=>s.put(o),'bozza'),fDel=k=>tx('readwrite',s=>s.delete(k),'bozza'),fAll=()=>tx('readonly',s=>s.getAll(),'bozza').then(a=>(a||[]).sort((x,y)=>x._t-y._t)),fClear=()=>tx('readwrite',s=>s.clear(),'bozza');
+function renderFoto(){
+  $('thumbs').innerHTML=FOTO.map((f,i)=>{if(!f.url)f.url=URL.createObjectURL(f.blob);
+    return '<li><img alt="Foto '+(i+1)+'" src="'+f.url+'"><span class="num">'+(i+1)+'</span><input type="text" data-cap="'+f.id+'" aria-label="Didascalia foto '+(i+1)+'" placeholder="Didascalia (facoltativa)" value="'+esc(f.cap)+'"><button type="button" class="btn btn-ghost" data-rm="'+f.id+'">Elimina</button></li>'}).join('');
+  $('fcount').textContent=FOTO.length?FOTO.length+(FOTO.length===1?' foto allegata':' foto allegate')+' · partono insieme alla prova.':'Nessuna foto allegata.'}
+async function addFiles(fl){const e=$('err');
+  for(const file of [...fl]){
+    if(FOTO.length>=MAXF){e.hidden=false;e.textContent='Massimo '+MAXF+' foto per prova.';break}
+    busyF++;
+    try{const blob=await prep(file),o={id:crypto.randomUUID(),_t:Date.now(),blob,cap:''};FOTO.push(o);await fPut({id:o.id,_t:o._t,blob,cap:''});e.hidden=true}
+    catch(x){e.hidden=false;e.textContent='Foto non aggiunta: '+x.message}
+    finally{busyF--}
+    renderFoto()}}
+function fotoReset(){FOTO.forEach(f=>f.url&&URL.revokeObjectURL(f.url));FOTO=[];fClear().catch(()=>{});renderFoto()}
+async function fotoRestore(){try{FOTO=(await fAll()).map(o=>({id:o.id,_t:o._t,blob:o.blob,cap:o.cap||''}))}catch(e){FOTO=[]}renderFoto()}
+$('shot').addEventListener('click',()=>$('fcam').click());$('pick').addEventListener('click',()=>$('fgal').click());
+[$('fcam'),$('fgal')].forEach(i=>i.addEventListener('change',async()=>{const fl=[...i.files];i.value='';await addFiles(fl)}));
+$('thumbs').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.cap;if(!id)return;const f=FOTO.find(x=>x.id===id);if(f){f.cap=e.target.value;fPut({id:f.id,_t:f._t,blob:f.blob,cap:f.cap}).catch(()=>{})}});
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const f=FOTO.find(x=>x.id===b.dataset.rm);if(!f)return;if(f.url)URL.revokeObjectURL(f.url);FOTO=FOTO.filter(x=>x!==f);fDel(f.id).catch(()=>{});renderFoto()});
+function resetForm(keep){const op=(ses&&ses.name)||$('operatore').value;HTMLFormElement.prototype.reset.call($('f'));modelli();$('data').value=today();$('foroInf').value='B7';if(keep)$('operatore').value=op;$('err').hidden=true;document.querySelectorAll('.invalid').forEach(x=>x.classList.remove('invalid'));diff();clearDraft();fotoReset()}
 $('save').addEventListener('click',async()=>{$('ok').hidden=true;if(!check())return;
-  const rec=build();
-  try{await qPut({client_uuid:rec.client_uuid,_t:Date.now(),_err:null,rec})}catch(e){const m=$('err');m.hidden=false;m.textContent='Non riesco a salvare sul dispositivo: '+e.message;return}
+  if(busyF){const m=$('err');m.hidden=false;m.textContent='Attendi: una foto è ancora in elaborazione.';return}
+  const rec=build(),fotos=FOTO.map((f,i)=>({foto_uuid:f.id,blob:f.blob,ext:extOf(f.blob.type),cap:f.cap,pos:i+1}));
+  try{await qPut({client_uuid:rec.client_uuid,_t:Date.now(),_err:null,rec,fotos})}catch(e){const m=$('err');m.hidden=false;m.textContent='Non riesco a salvare sul dispositivo: '+e.message;return}
   resetForm(true);await render();
-  $('ok').hidden=false;$('ok').textContent='Prova salvata sul dispositivo ('+rec.targa+'). '+(navigator.onLine?'Invio in corso…':'Senza rete: sarà inviata appena torna la connessione.');
+  $('ok').hidden=false;$('ok').textContent='Prova salvata sul dispositivo ('+rec.targa+(fotos.length?', '+fotos.length+(fotos.length===1?' foto':' foto'):'')+'). '+(navigator.onLine?'Invio in corso…':'Senza rete: sarà inviata appena torna la connessione.');
   window.scrollTo({top:0,behavior:'smooth'});sync();});
 $('print').addEventListener('click',()=>window.print());
-$('reset').addEventListener('click',()=>{if(!emptyDraft(getDraft())&&!confirm('Cancellare i dati inseriti in questa prova?'))return;resetForm(false)});
+$('reset').addEventListener('click',()=>{if((!emptyDraft(getDraft())||FOTO.length)&&!confirm('Cancellare i dati inseriti in questa prova?'))return;resetForm(false)});
 /* ---------- bozza: la prova in corso non si perde mai ---------- */
 const FIELDS=['data','operatore','targa','serie','vin','foroSup','foroInf','H1','H2','L1','L2','S1','S2','qh','gsc','gic','note'];
 function getDraft(){const d={marca:selM.value,modello:selMo.value,altezza:val('altezza'),gs:val('gs'),gi:val('gi'),esito:val('esito')};FIELDS.forEach(i=>d[i]=$(i).value);return d}
@@ -340,10 +387,22 @@ function restoreDraft(){if(draftDone)return;const d=ls.get('pf_draft');if(!d)ret
   diff();$('ok').hidden=false;$('ok').textContent='Ripristinata la prova che stavi compilando.'}
 /* ---------- invio ---------- */
 let syncing=false;
+async function upFoto(it,f){ /* carica una foto nel bucket privato; se esiste già (invio ripetuto) conta come fatta */
+  const t=await token();let r;
+  try{r=await fetch(SB+'/storage/v1/object/prove-foto/'+it.client_uuid+'/'+f.foto_uuid+'.'+(f.ext||'jpg'),{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':f.blob.type||'image/jpeg','Cache-Control':'max-age=31536000'},body:f.blob})}catch(e){throw new Error('NET')}
+  if(r.ok)return{ok:true};
+  let j={};try{j=await r.json()}catch(e){}const m=j.message||j.error||('Errore '+r.status);
+  if(r.status===409||/exist|duplicate/i.test(m))return{ok:true};
+  return{ok:false,status:r.status,msg:m}}
+
 async function sync(){if(syncing||!ses)return;syncing=true;let authFail=false;
   try{for(const it of await qAll()){
-    let r;try{r=await rest('prove_furgoni?on_conflict=client_uuid',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(it.rec)})}
+    let r,bad=null;const fo=it.fotos||[];
+    try{for(const f of fo){const u=await upFoto(it,f);if(!u.ok){bad=u;break}}
+      if(!bad){r=await rest('prove_furgoni?on_conflict=client_uuid',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(it.rec)});
+        if(r.ok&&fo.length)r=await rest('prove_furgoni_foto?on_conflict=foto_uuid',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(fo.map(f=>({foto_uuid:f.foto_uuid,prova_uuid:it.client_uuid,posizione:f.pos,percorso:it.client_uuid+'/'+f.foto_uuid+'.'+(f.ext||'jpg'),didascalia:T(f.cap)})))})}}
     catch(e){if(e.message==='AUTH')authFail=true;break}
+    if(bad){if(bad.status===401){authFail=true;break}it._err='Foto non inviata: '+bad.msg;await qPut(it);continue}
     if(r.ok){await qDel(it.client_uuid)}
     else if(r.status===401){authFail=true;break}
     else{let m='Errore '+r.status;try{const j=await r.json();m=j.message||m}catch(e){}it._err=m;await qPut(it)}}
@@ -358,7 +417,7 @@ async function render(){const q=await qAll(),on=navigator.onLine;
   $('qn').className='pill'+(q.length?' warn':'');
   $('acct').textContent=ses?(ses.name||''):'';$('biobtn').hidden=!(BIO_OK||ls.get('pf_bio'));$('biobtn').textContent=ls.get('pf_bio')?'Disattiva impronta/volto':'Attiva impronta/volto';
   $('qbox').hidden=!q.length;
-  $('qlist').innerHTML=q.map(it=>'<li><span><b>'+esc(it.rec.targa||'')+'</b> · '+esc(it.rec.marca+' '+it.rec.modello+' '+it.rec.altezza_codice)+' · '+esc(it.rec.data_prova||'')+'<br><span class="'+(it._err?'bad':'opt')+'">'+(it._err?'Rifiutata dal server: '+esc(it._err):'In attesa di invio')+'</span></span>'+(it._err?'<button type="button" class="btn btn-ghost" data-del="'+it.client_uuid+'">Elimina</button>':'')+'</li>').join('');
+  $('qlist').innerHTML=q.map(it=>'<li><span><b>'+esc(it.rec.targa||'')+'</b> · '+esc(it.rec.marca+' '+it.rec.modello+' '+it.rec.altezza_codice)+' · '+esc(it.rec.data_prova||'')+((it.fotos&&it.fotos.length)?' · '+it.fotos.length+' foto':'')+'<br><span class="'+(it._err?'bad':'opt')+'">'+(it._err?'Rifiutata dal server: '+esc(it._err):'In attesa di invio')+'</span></span>'+(it._err?'<button type="button" class="btn btn-ghost" data-del="'+it.client_uuid+'">Elimina</button>':'')+'</li>').join('');
   $('qlist').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{if(confirm('Eliminare questa prova rifiutata dal server? I dati si perdono.')){await qDel(b.dataset.del);render()}}));}
 $('sendnow').addEventListener('click',()=>{if(!navigator.onLine){$('err').hidden=false;$('err').textContent='Senza rete: l’invio parte da solo appena torna la connessione.';return}sync()});
 addEventListener('online',()=>{render();sync()});addEventListener('offline',render);
@@ -430,7 +489,7 @@ async function start(){
   BIO_OK=await bioAvail();if(ses)await lockIfNeeded();seen();
   const c=ls.get('pf_lista');if(c)setLista(c);
   if(ses&&!ses.name)await askName();if(ses&&BIO_OK&&!ls.get('pf_bio')&&!ls.get('pf_bio_no')&&!$('biooffer').open)await offerBio();$('data').value=$('data').value||today();$('operatore').value=$('operatore').value||(ses&&ses.name)||'';
-  restoreDraft();
+  restoreDraft();await fotoRestore();
   await render();
   if(!ses){openLogin('');return}
   if(navigator.onLine){try{await loadLista();restoreDraft()}catch(e){if(e.message==='AUTH'){reauth('Sessione scaduta: accedi di nuovo.');return}}}

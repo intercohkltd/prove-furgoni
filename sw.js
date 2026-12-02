@@ -1,4 +1,4 @@
-const V='prove-furgoni-v8';const SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fori-superiori.png","foro-inferiore.png","logo-interco-black.png","logo-interco-white.png","porta-misure.png","scala-fori.png"];
+const V='prove-furgoni-v9';const SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fori-superiori.png","foro-inferiore.png","logo-interco-black.png","logo-interco-white.png","porta-misure.png","scala-fori.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>{if(!r.ok)throw new Error(u);return c.put(u,r)})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function pagina(r){const c=await caches.open(V);const hit=await c.match('index.html');
