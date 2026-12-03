@@ -482,7 +482,7 @@ function askPassword(){return new Promise(res=>{$('pw1').value=$('pw2').value=''
     catch(x){$('pwerr').hidden=false;$('pwerr').textContent=x.message}}})}
 $('lforgot').addEventListener('click',async()=>{const em=$('lemail').value.trim(),m=$('lmsg');m.hidden=false;
   if(!em){m.className='msg';m.textContent='Scrivi prima la tua email.';return}
-  try{await authCall('recover',{email:em});m.className='msg okmsg';m.textContent='Se l’email è abilitata, ti abbiamo mandato un link per scegliere la password. Aprilo da questo telefono.'}
+  try{await authCall('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em});m.className='msg okmsg';m.textContent='Se l’email è abilitata, ti abbiamo mandato un link per scegliere la password. Aprilo da questo telefono.'}
   catch(x){m.className='msg';m.textContent=(!navigator.onLine||x instanceof TypeError)?'Serve la rete.':x.message}});
 /* ---------- avvio ---------- */
 async function start(){
