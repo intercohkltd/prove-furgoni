@@ -241,7 +241,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}dialog h2{margin:0 0 4px;font-size:2
 <label class="field" for="lemail">Email</label><input type="email" id="lemail" autocomplete="username" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
 <label class="field" for="lpw">Password</label><input type="password" id="lpw" autocomplete="current-password" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
 <div class="actions" style="margin-top:20px"><button class="btn" id="lgo" type="submit">Accedi</button><button type="button" class="btn btn-ghost" id="lcancel" hidden>Chiudi</button></div>
-<p style="margin:16px 0 0"><button type="button" id="lforgot" style="background:none;border:0;padding:8px 0;color:var(--red-deep);text-decoration:underline;font:inherit">Password dimenticata o primo accesso</button></p></form></dialog>
+<p class="hint" style="margin:16px 0 0">Non riesci ad accedere? Chiedi le credenziali a Interco.</p></form></dialog>
 <dialog id="pwdlg"><form id="pform" method="dialog"><h2>Scegli la tua password</h2><p class="hint">Almeno 8 caratteri. La userai per entrare in app.</p>
 <div class="msg" id="pwerr" role="alert" hidden></div>
 <label class="field" for="pw1">Nuova password</label><input type="password" id="pw1" autocomplete="new-password" minlength="8" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
@@ -480,10 +480,6 @@ function askPassword(){return new Promise(res=>{$('pw1').value=$('pw2').value=''
       try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:ses.email,password:a,name:ses.name||ses.email}))}catch(x){}
       ls.set('pf_email',ses.email);$('pwdlg').close();res()}
     catch(x){$('pwerr').hidden=false;$('pwerr').textContent=x.message}}})}
-$('lforgot').addEventListener('click',async()=>{const em=$('lemail').value.trim(),m=$('lmsg');m.hidden=false;
-  if(!em){m.className='msg';m.textContent='Scrivi prima la tua email.';return}
-  try{await authCall('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em});m.className='msg okmsg';m.textContent='Se l’email è abilitata, ti abbiamo mandato un link per scegliere la password. Aprilo da questo telefono.'}
-  catch(x){m.className='msg';m.textContent=(!navigator.onLine||x instanceof TypeError)?'Serve la rete.':x.message}});
 /* ---------- avvio ---------- */
 async function start(){
   BIO_OK=await bioAvail();if(ses)await lockIfNeeded();seen();
