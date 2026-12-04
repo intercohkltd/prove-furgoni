@@ -1,260 +1,191 @@
 <!doctype html>
 <html lang="it">
 <head>
+<script>try{if(localStorage.getItem('pf_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#C00000"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Prove furgoni"><title>Modulo prove furgoni · Interco HK</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0E1116"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Prove furgoni"><title>Modulo prove furgoni · Interco HK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],mono:['JetBrains Mono','monospace']},colors:{brand:{red:'#E0121E',redHover:'#C20F1A',bg:'#F8F9FA',border:'#E5E7EB',dark:'#111827',muted:'#6B7280'}},boxShadow:{card:'0 4px 20px -2px rgba(0,0,0,.04)'}}}}
+</script>
 <style>
-/*
-  Design Read: modulo di campo per chi prova la scala su un furgone (operatore in piedi dietro al veicolo,
-  spesso da telefono o tablet), linguaggio Interco V2 gia usato nel questionario clienti. ENERGY 1 / RHYTHM 2 / MOTION 1.
-  Motivazioni (R-31):
-  - Colore: rosso #C00000 come unico accento, rosato #FDF3F3 per le sezioni di misura, antracite #2B2B2B per il testo.
-  - Font: Helvetica/Arial come nei documenti Interco.
-  - Struttura: le sezioni seguono l'ordine reale della prova (veicolo, fori scala, porta, quota H, ganci, esito) e i campi
-    sono quelli delle slide "Info_scala" e del foglio "Lista rilievi furgoni" (Modulo rilievi).
-  - Immagini: solo quelle delle slide, accanto al campo che spiegano.
-  - Motivo d'identita: filetto rosso sotto i titoli, bordo rosso sulle schede di misura. Nessuna ombra, nessun gradiente.
-  - Tema: chiaro/scuro automatico; in stampa sempre chiaro, su A4.
-*/
-:root{--red:#C00000;--red-deep:#9C1B1B;--tint:#FDF3F3;--ink:#2B2B2B;--muted:#5C5C5C;--line:#C9C9C9;--bg:#FFFFFF;--field:#FFFFFF;--ok:#1E6B3A;--err:#B3261E}
-@media (prefers-color-scheme:dark){:root{--red:#FF7A7A;--red-deep:#FF9A9A;--tint:#221A1A;--ink:#EDEDED;--muted:#A8A8A8;--line:#4A4444;--bg:#161616;--field:#1E1E1E;--ok:#7BD99A;--err:#FF8A80}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
-.wrap{max-width:820px;margin:0 auto;padding:0 16px 64px}
-.side{position:fixed;left:0;top:0;bottom:0;width:8px;background:#C00000}
-header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px 0 8px}
-header.top img{width:150px;height:auto;aspect-ratio:400/144}
-.logo-dark{display:none}
-@media (prefers-color-scheme:dark){.logo-light{display:none}.logo-dark{display:block}}
-.pid{font-size:14px;color:var(--muted);text-align:right}
-h1{font-size:clamp(26px,5vw,36px);line-height:1.15;color:var(--red-deep);margin:28px 0 8px;font-weight:700}
-.lead{color:var(--muted);margin:0;max-width:62ch}
-.rule{display:block;width:72px;height:2px;background:var(--red);margin:16px 0 0;border:0}
-section.block{margin:44px 0 0}
-section.block h2{font-size:21px;margin:0;display:flex;gap:12px;align-items:baseline}
-section.block h2 .n{color:var(--red-deep);font-variant-numeric:tabular-nums}
-.hint{color:var(--muted);font-size:15px;margin:6px 0 0}
-label.field,.lbl{display:block;font-weight:600;margin:18px 0 6px}
-.opt{font-weight:400;color:var(--muted);font-size:14px}
-input[type=text],input[type=date],input[type=number],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-height:44px}
-textarea{min-height:100px;resize:vertical}
-input:hover,select:hover,textarea:hover{border-color:var(--muted)}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.choice:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
-input[readonly]{background:var(--tint);color:var(--ink)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
-@media (max-width:600px){.grid2{grid-template-columns:1fr}}
-.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.choice{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:4px;cursor:pointer;background:var(--field)}
-.choice:hover{border-color:var(--muted)}
-.choice input{width:20px;height:20px;accent-color:#C00000;margin:0;cursor:pointer}
-.choice:has(input:checked){border-color:var(--red);background:var(--tint);font-weight:600}
-.card{border-top:3px solid var(--red);background:var(--tint);padding:18px 18px 22px;margin-top:18px}
-.card input,.card select{background:var(--field)}
-.fig{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:22px;align-items:start}
-.fig img,.pair img{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
-.fig figure,.pair figure{margin:0}
-figcaption{font-size:13px;color:var(--muted);margin-top:6px}
-@media (max-width:640px){.fig{grid-template-columns:1fr}.fig>figure{max-width:240px}}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-@media (max-width:640px){.pair{grid-template-columns:1fr}}
-.ref{margin:14px 0 0;font-size:14px;color:var(--muted)}
-.ref b{color:var(--ink)}
-.diff{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
-.diff.warn{color:var(--err)}
-.esito .choice{flex:1 1 220px}
-.actions{margin:40px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-button{font:inherit;cursor:pointer}
-.btn{min-height:48px;padding:12px 22px;border-radius:4px;border:1px solid #C00000;background:#C00000;color:#fff;font-weight:700}
-.btn:hover{background:#9C1B1B;border-color:#9C1B1B}.btn:active{transform:translateY(1px)}
-.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:600}
-.btn-ghost:hover{background:var(--tint);border-color:var(--muted)}
-.msg{margin-top:24px;padding:12px 14px;border:1px solid var(--err);color:var(--err);border-radius:4px;font-weight:600}
-.msg[hidden]{display:none}
-.msg.okmsg{border-color:var(--ok);color:var(--ok)}
-.invalid{border-color:var(--err)!important}
-footer{margin-top:48px;color:var(--muted);font-size:13px}
+:root{color-scheme:dark;--bg:#0E1116;--surface:#161B22;--inset:#1D232C;--inset2:#12161C;--line:#2C333D;--line2:#232A33;--ink:#F3F4F6;--ink2:#D1D5DB;--muted:#9CA3AF;--muted2:#8B95A3;--sep:#6B7683;--hover:#232A33;--chip:#2C333D;--chiph:#394250;--track:#2C333D;--redtext:#FF8A91;--okb:#10B981;--okbg:rgba(6,78,59,.5);--okt:#6EE7B7;--ph:#6B7683;--fieldoff:#12161C;--fieldoff-t:#5B6572;--choice-b:#4A5360;--ring:#F3F4F6;--shadow:rgba(0,0,0,.7)}
+html.light{color-scheme:light;--bg:#F8F9FA;--surface:#FFFFFF;--inset:#F8F9FA;--inset2:#FAFAFA;--line:#E5E7EB;--line2:#F3F4F6;--ink:#111827;--ink2:#374151;--muted:#6B7280;--muted2:#6B7280;--sep:#D1D5DB;--hover:#F3F4F6;--chip:#111827;--chiph:#1F2937;--track:#E5E7EB;--redtext:#B50F19;--okb:#10B981;--okbg:rgba(16,185,129,.07);--okt:#065F46;--ph:#9CA3AF;--fieldoff:#F8F9FA;--fieldoff-t:#9CA3AF;--choice-b:#D1D5DB;--ring:#111827;--shadow:rgba(0,0,0,.3)}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.tabular-nums{font-variant-numeric:tabular-nums}
+::placeholder{color:var(--ph);opacity:1}
+select option{background:var(--surface);color:var(--ink)}
+.interco-input{transition:border-color .15s ease,box-shadow .15s ease}
+.interco-input:focus,select.interco-input:focus{outline:none;border-color:#E0121E;box-shadow:0 0 0 3px rgba(224,18,30,.25)}
+.interco-input:disabled{background:var(--fieldoff);color:var(--fieldoff-t)}
+.invalid{border-color:var(--redtext)!important;box-shadow:0 0 0 3px rgba(224,18,30,.2)}
+button:focus-visible,.choice:has(input:focus-visible){outline:3px solid var(--ring);outline-offset:2px}
+.btn-primary{background:#E0121E;transition:background .15s ease}
+.btn-primary:hover{background:#C20F1A}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hole-pill{transition:border-color .14s ease}
+.hole-pill:hover{border-color:var(--sep)}
+.hole-pill.selected{background:#E0121E;border-color:#E0121E;color:#fff}
+.choice{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);transition:border-color .15s ease}
+.choice:hover{border-color:var(--choice-b)}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice::before{content:"";width:16px;height:16px;border:1px solid var(--choice-b);border-radius:50%;flex:none;background:var(--bg)}
+.choice:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--inset)}
+.choice:has(input:checked)::before{border:5px solid var(--ink)}
+.choice.out-ok:has(input:checked){border-color:#34D399;box-shadow:0 0 0 1px #34D399;background:rgba(52,211,153,.08)}
+.choice.out-ok:has(input:checked)::before{border-color:#34D399}
+.choice.out-sp:has(input:checked){border-color:#FBBF24;box-shadow:0 0 0 1px #FBBF24;background:rgba(251,191,36,.08)}
+.choice.out-sp:has(input:checked)::before{border-color:#FBBF24}
+.choice.out-ko:has(input:checked){border-color:#E0121E;box-shadow:0 0 0 1px #E0121E;background:rgba(224,18,30,.1)}
+.choice.out-ko:has(input:checked)::before{border-color:#E0121E}
+.hint{font-size:13px;color:var(--muted)}
+#ganciRef:empty{display:none}
+.logo-l{display:none}html.light .logo-d{display:none}html.light .logo-l{display:block}
+.step-section{display:none}
+.step-section.wizard-active{display:block;animation:fadeSlide .22s ease-out}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;color:var(--ink);background:var(--surface);max-width:440px;width:calc(100% - 32px);box-shadow:0 20px 50px -10px var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog.wide{max-width:640px}
+#lock::backdrop{background:var(--bg)}
+.msg{padding:12px 14px;border:1px solid var(--redtext);color:var(--redtext);border-radius:8px;font-weight:600;font-size:14px;background:var(--surface)}
+.msg.okmsg{border-color:var(--okb);color:var(--okt);background:var(--okbg)}
+.msg[hidden],[hidden]{display:none!important}
 @media print{
-  :root{--bg:#fff;--ink:#2B2B2B;--tint:#FDF3F3;--muted:#5C5C5C;--line:#999;--field:#fff;--red:#C00000;--red-deep:#9C1B1B}
-  .side,.actions,.msg{display:none!important}
-  .logo-dark{display:none!important}.logo-light{display:block!important}
-  body{font-size:11pt}.wrap{padding:0;max-width:none}
-  section.block{margin-top:20px;break-inside:avoid}
-  .card{break-inside:avoid}
-  h1{margin-top:12px}
+  body>*:not(#printdlg){display:none!important}
+  #printdlg{display:block!important;position:static!important;border:0;box-shadow:none;max-width:none;width:auto;background:#fff!important;color:#111827!important}
+  #printdlg .no-print{display:none!important}
+  #printdlg .pbody{overflow:visible;max-height:none;padding:0;background:#fff!important}
   @page{size:A4;margin:14mm}
 }
-
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:14px}
-.pill{padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
-.pill.on{border-color:var(--ok);color:var(--ok)}.pill.off,.pill.warn{border-color:var(--err);color:var(--err);font-weight:600}
-.bar .sp{flex:1}.bar button{min-height:36px;padding:4px 12px;font-size:14px}
-.qbox{margin-top:24px;border:1px solid var(--line);border-top:3px solid var(--red);padding:14px 16px;background:var(--tint)}
-.qbox h2{font-size:18px;margin:0 0 8px}.qbox ul{list-style:none;margin:0 0 12px;padding:0}
-.qbox li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.bad{color:var(--err);font-size:14px}
-dialog{border:1px solid var(--line);border-top:3px solid var(--red);border-radius:0;background:var(--bg);color:var(--ink);padding:24px;max-width:380px;width:calc(100% - 32px)}
-dialog::backdrop{background:rgba(0,0,0,.55)}dialog h2{margin:0 0 4px;font-size:21px}
-#lock::backdrop{background:var(--bg)}
-.foto-bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
-.thumbs li{position:relative;border:1px solid var(--line);background:var(--field);padding-bottom:8px}
-.thumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
-.thumbs .num{position:absolute;top:0;left:0;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:2px 9px}
-.thumbs input{width:calc(100% - 16px);margin:8px 8px 0;font:inherit;font-size:14px;padding:6px 8px;min-height:40px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)}
-.thumbs .btn{width:calc(100% - 16px);margin:8px 8px 0;min-height:40px;padding:6px 10px;font-size:14px}
-@media print{.bar,.qbox,dialog,.fotosec{display:none!important}}
 </style>
 </head>
-<body>
-<div class="side" aria-hidden="true"></div>
-<div class="wrap">
-<header class="top">
-  <div><img class="logo-light" src="logo-interco-black.png" alt="Interco Hong Kong Ltd." width="150" height="54"><img class="logo-dark" src="logo-interco-white.png" alt="Interco Hong Kong Ltd." width="150" height="54"></div>
-  
+<body class="min-h-screen flex flex-col font-sans">
+<header class="sticky top-0 z-30 min-h-[60px] bg-[var(--surface)] border-b border-[color:var(--line)] px-4 lg:px-8 flex items-center justify-between gap-3">
+  <img src="logo-interco-white.svg" alt="Interco Hong Kong Ltd." width="132" height="53" class="logo-d h-8 w-auto shrink min-w-0"><img src="logo-interco-black.svg" alt="Interco Hong Kong Ltd." width="132" height="53" class="logo-l h-8 w-auto shrink min-w-0">
+  <div class="flex items-center gap-2 sm:gap-3">
+    <div class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-[8px] bg-[var(--inset)] border border-[color:var(--line)] text-[12px] font-mono text-[color:var(--ink2)]"><span id="hdrVeh" class="font-sans font-medium text-[color:var(--ink)]">Nessun veicolo</span><span class="text-[color:var(--sep)]">·</span><span id="hdrHoles" class="text-[#E0121E] font-bold">– / –</span></div>
+    <button type="button" id="qbtn" class="inline-flex items-center gap-2 px-3 h-10 rounded-[8px] bg-[var(--inset)] hover:bg-[var(--hover)] border border-[color:var(--line)] text-[12px] font-medium text-[color:var(--ink2)] whitespace-nowrap shrink-0"><span id="stdot" class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="st">In linea</span><span class="text-[color:var(--sep)]">·</span><span id="qn" class="tabular-nums">Tutto inviato</span></button>
+    <button type="button" id="themebtn" class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[color:var(--ink)]" aria-label="Cambia tema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button type="button" id="accbtn" class="inline-flex items-center gap-2 px-3 h-10 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[12.5px] font-medium"><span id="avatar" class="w-6 h-6 rounded-full bg-[var(--chip)] text-white text-[10px] font-mono font-bold flex items-center justify-center">OP</span><span id="opName" class="hidden sm:inline max-w-[130px] truncate">Accedi / Account</span></button>
+  </div>
 </header>
-<div class="msg okmsg" id="upd" role="status" hidden>Nuova versione pronta. <button type="button" class="btn btn-ghost" id="updbtn" style="min-height:36px;padding:4px 12px">Aggiorna</button></div>
-<div class="bar"><span class="pill" id="st"></span><span class="pill" id="qn"></span><span class="sp"></span><span class="opt" id="acct"></span><button type="button" class="btn btn-ghost" id="biobtn" hidden></button><button type="button" class="btn btn-ghost" id="logout">Esci</button></div>
-<h1>Modulo prove furgoni</h1>
-<hr class="rule">
-
-<form id="f" novalidate>
-
-<section class="block" aria-labelledby="s1">
-  <h2 id="s1"><span class="n">01</span>Veicolo</h2>
-  <div class="grid2">
-    <div><label class="field" for="data">Data</label><input type="date" id="data" name="data" required></div>
-    <div><label class="field" for="operatore">Operatore</label><input type="text" id="operatore" name="operatore" placeholder="Il tuo nome" autocomplete="name" required></div>
-    <div><label class="field" for="marca">Marca</label><select id="marca" name="marca" required><option value="">Scegli la marca</option></select></div>
-    <div><label class="field" for="modello">Modello</label><select id="modello" name="modello" required disabled><option value="">Scegli prima la marca</option></select></div>
+<div class="max-w-[880px] w-full mx-auto px-4 lg:px-8 mt-4 space-y-3" aria-live="polite">
+  <div class="msg okmsg flex items-center gap-3" id="upd" role="status" hidden>Nuova versione pronta. <button type="button" id="updbtn" class="px-3 h-9 rounded-[8px] border border-[#1E6B3A] bg-[var(--surface)] text-[13px] font-semibold">Aggiorna</button></div>
+  <div class="msg" id="listmsg" role="alert" hidden>La lista dei veicoli non è ancora sul dispositivo. Collegati alla rete una volta e riapri l’app.</div>
+</div>
+<main class="flex-1 w-full mx-auto px-4 lg:px-8 py-5">
+  <div class="max-w-[880px] mx-auto mb-4 bg-[var(--surface)] rounded-[12px] border border-[color:var(--line)] shadow-card p-3 sm:p-4">
+    <div class="flex items-center justify-between mb-2.5"><h1 class="text-[13px] font-semibold">Modulo prove furgoni</h1><span id="pct" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[5px] bg-[var(--chip)] text-white tabular-nums">0% compilato</span></div>
+    <div class="w-full h-[4px] bg-[var(--track)] rounded-full overflow-hidden mb-3"><div id="pbar" class="h-full bg-[#E0121E] rounded-full transition-all duration-300" style="width:0%"></div></div>
+    <div class="grid grid-cols-5 gap-1.5" id="tabs"></div>
   </div>
-  <span class="lbl" id="lh">Altezza del veicolo <span class="opt">come da lista</span></span>
-  <div class="choices" id="hbox" role="radiogroup" aria-labelledby="lh"><span class="hint">Scegli prima il modello.</span></div>
-  <div class="grid2">
-    <div><label class="field" for="targa">Targa</label><input type="text" id="targa" name="targa" placeholder="Targa" autocapitalize="characters" required></div>
-    <div><label class="field" for="serie">Serie di produzione</label><input type="text" id="serie" name="serie" placeholder="Anno o serie del modello" required></div>
-  </div>
-  <label class="field" for="vin">Telaio (VIN) <span class="opt">facoltativo</span></label>
-  <input type="text" id="vin" name="vin" placeholder="17 caratteri" autocapitalize="characters" maxlength="17">
-</section>
+  <div class="max-w-[880px] mx-auto space-y-3 mb-4" aria-live="polite"><div class="msg" id="err" role="alert" hidden></div><div class="msg okmsg" id="ok" role="status" hidden></div></div>
+  <form id="f" novalidate class="max-w-[880px] mx-auto space-y-5">
 
-<section class="block" aria-labelledby="s2">
-  <h2 id="s2"><span class="n">02</span>Fori della scala usati</h2>
-  <p class="hint">Si indica sempre il foro più esterno. Fori superiori T1–T10, inferiori B1–B10. Il sistema inferiore conviene lasciarlo sempre in B7.</p>
-  <div class="card">
-    <div class="fig">
-      <div>
-        <div class="grid2">
-          <div><label class="field" for="foroSup">Foro punto superiore</label><select id="foroSup" name="foroSup" required><option value="">Scegli</option><option>T1</option><option>T2</option><option>T3</option><option>T4</option><option>T5</option><option>T6</option><option>T7</option><option>T8</option><option>T9</option><option>T10</option></select></div>
-          <div><label class="field" for="foroInf">Foro punto inferiore</label><select id="foroInf" name="foroInf" required><option value="">Scegli</option><option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option><option>B6</option><option selected>B7</option><option>B8</option><option>B9</option><option>B10</option></select></div>
-        </div>
-        <div class="pair">
-          <figure><img src="fori-alto-3d.png" alt="Fori superiori T1–T10 sul montante, morsa alta in T1–T3" width="640" height="1000" loading="lazy"><figcaption>Fori superiori: T1 è il più esterno.</figcaption></figure>
-          <figure><img src="fori-basso-3d.png" alt="Fori inferiori B1–B10 sul montante, B7 in evidenza" width="640" height="1000" loading="lazy"><figcaption>Posizione consigliata del sistema inferiore: <b>B7</b>.</figcaption></figure>
+    <section id="sec-01" class="step-section bg-[var(--surface)] rounded-[12px] border border-[color:var(--line)] shadow-card p-5 sm:p-6 wizard-active" aria-labelledby="h01">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[color:var(--line2)]"><div class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded-[6px] bg-[#E0121E] text-white text-[12px] font-mono font-bold">01</span><h2 id="h01" class="text-[16px] font-semibold text-[color:var(--ink)]">Veicolo</h2></div><span class="text-[12px] text-[color:var(--muted2)]">Identificazione mezzo e configurazione</span></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div><label for="data" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Data rilievo</label><input id="data" name="data" data-lbl="Data rilievo" class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] text-[color:var(--ink)] font-mono tabular-nums" type="date" required></div>
+        <div><label for="operatore" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Operatore</label><input id="operatore" name="operatore" data-lbl="Operatore" class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] text-[color:var(--ink)] " type="text" placeholder="Il tuo nome" autocomplete="name" required></div>
+        <div><label for="marca" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Marca</label><select id="marca" name="marca" data-lbl="Marca" required class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px]"><option value="">Scegli la marca</option></select></div>
+        <div><label for="modello" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Modello</label><select id="modello" name="modello" data-lbl="Modello" required disabled class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px]"><option value="">Scegli prima la marca</option></select></div>
+        <div class="sm:col-span-2"><span class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1" id="lh">Altezza del veicolo <span class="text-[color:var(--muted2)] font-normal">come da lista</span></span><div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="hbox" role="radiogroup" aria-labelledby="lh"><span class="hint">Scegli prima il modello.</span></div></div>
+        <div><label for="targa" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Targa</label><input id="targa" name="targa" data-lbl="Targa" class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] text-[color:var(--ink)] font-mono uppercase" type="text" placeholder="Es. AB123CD" autocapitalize="characters" required></div>
+        <div><label for="serie" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Serie di produzione</label><input id="serie" name="serie" data-lbl="Serie di produzione" class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] text-[color:var(--ink)] font-mono" type="text" placeholder="Anno o serie del modello" required></div>
+        <div class="sm:col-span-2"><div><label for="vin" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Telaio (VIN) <span class='text-[color:var(--muted2)] font-normal'>facoltativo</span></label><input id="vin" name="vin" data-lbl="Telaio (VIN) facoltativo" class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] text-[color:var(--ink)] font-mono uppercase" type="text" placeholder="17 caratteri" autocapitalize="characters" maxlength="17"></div></div>
+      </div>
+    </section>
+
+    <section id="sec-02" class="step-section bg-[var(--surface)] rounded-[12px] border border-[color:var(--line)] shadow-card p-5 sm:p-6" aria-labelledby="h02">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[color:var(--line2)]"><div class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded-[6px] bg-[var(--chip)] text-white text-[12px] font-mono font-bold">02</span><h2 id="h02" class="text-[16px] font-semibold text-[color:var(--ink)]">Fori della scala usati</h2></div><span class="text-[12px] text-[color:var(--muted2)]">★ B7 consigliato</span></div>
+      <p class="text-[13px] text-[color:var(--ink2)] mb-4">Indica sempre il foro più esterno (<strong class="font-mono text-[color:var(--ink)]">T1–T10</strong> in alto, <strong class="font-mono text-[color:var(--ink)]">B1–B10</strong> in basso). Il sistema inferiore conviene lasciarlo sempre in B7.</p>
+      <div class="space-y-4">
+        <div><div class="flex items-center justify-between mb-1.5"><span class="text-[12px] font-medium text-[color:var(--muted2)]">Foro punto superiore</span><span id="badgeSup" class="font-mono text-[12px] font-bold px-2 py-0.5 rounded bg-[#E0121E]/15 text-[color:var(--redtext)]">–</span></div>
+          <input type="hidden" id="foroSup" name="foroSup" data-lbl="Foro punto superiore"><div id="foroSupBox" class="rounded-[10px]"><div id="topGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div></div></div>
+        <div><div class="flex items-center justify-between mb-1.5"><span class="text-[12px] font-medium text-[color:var(--muted2)]">Foro punto inferiore</span><span id="badgeInf" class="font-mono text-[12px] font-bold px-2 py-0.5 rounded bg-[var(--surface)]/10 text-[color:var(--ink)]">B7</span></div>
+          <input type="hidden" id="foroInf" name="foroInf" value="B7" data-lbl="Foro punto inferiore"><div id="foroInfBox" class="rounded-[10px]"><div id="botGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div></div></div>
+        <div class="pt-2"><div class="flex items-center justify-between mb-2"><span class="text-[11px] font-mono uppercase tracking-wider text-[color:var(--muted2)]">Riferimento fotografico fori</span><span class="text-[11px] text-[color:var(--muted2)]">Tocca per ingrandire</span></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" data-zoom="fori-alto-3d.png" data-title="Fori superiori T1–T10" data-cap="T1 è il foro più esterno." class="group text-left rounded-[10px] border border-[color:var(--line)] bg-[var(--inset)] overflow-hidden hover:border-[#E0121E] transition-colors"><div class="bg-[var(--surface)] flex items-center justify-center p-2"><img src="fori-alto-3d.png" alt="Fori superiori T1–T10 sul montante, morsa alta in T1–T3" width="640" height="1000" class="max-h-[300px] w-auto object-contain" loading="lazy"></div><div class="p-2.5 text-[12.5px] font-medium text-[color:var(--ink2)] flex items-center justify-between border-t border-[color:var(--line)]"><span>Fori superiori (T1 è il più esterno)</span><span class="text-[11px] font-mono text-[color:var(--redtext)]">Zoom ↗</span></div></button>
+            <button type="button" data-zoom="fori-basso-3d.png" data-title="Foro inferiore consigliato B7" data-cap="B7 è la posizione consigliata per il sistema inferiore." class="group text-left rounded-[10px] border border-[color:var(--line)] bg-[var(--inset)] overflow-hidden hover:border-[#E0121E] transition-colors"><div class="bg-[var(--surface)] flex items-center justify-center p-2"><img src="fori-basso-3d.png" alt="Fori inferiori B1–B10 sul montante, B7 in evidenza" width="640" height="1000" class="max-h-[300px] w-auto object-contain" loading="lazy"></div><div class="p-2.5 text-[12.5px] font-medium text-[color:var(--ink2)] flex items-center justify-between border-t border-[color:var(--line)]"><span>Posizione consigliata inferiore: B7</span><span class="text-[11px] font-mono text-[color:var(--redtext)]">Zoom ↗</span></div></button>
+          </div></div>
+      </div>
+    </section>
+
+    <section id="sec-03" class="step-section bg-[var(--surface)] rounded-[12px] border border-[color:var(--line)] shadow-card p-5 sm:p-6" aria-labelledby="h03">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[color:var(--line2)]"><div class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded-[6px] bg-[var(--chip)] text-white text-[12px] font-mono font-bold">03</span><h2 id="h03" class="text-[16px] font-semibold text-[color:var(--ink)]">Misure della porta posteriore</h2></div><span class="text-[12px] text-[color:var(--muted2)]">Quote rilevate in mm</span></div>
+      <p class="text-[13px] text-[color:var(--ink2)] mb-4">Da prendere a ogni prova. L1 e L2 larghezza superiore e inferiore, H1 altezza centrale, H2 altezza laterale, S1 e S2 spessore superiore e inferiore con il calibro.</p>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        <div class="md:col-span-7 grid grid-cols-2 gap-3"><div><label for="H1" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1"><strong class="font-mono text-[color:var(--ink)]">H1</strong> · Altezza centrale</label><div class="relative"><input type="number" inputmode="decimal" step="any" min="0" id="H1" name="H1" placeholder="mm" class="interco-input w-full h-12 px-3 pr-11 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] font-mono tabular-nums text-[color:var(--ink)]"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono text-[color:var(--muted2)]" aria-hidden="true">mm</span></div></div><div><label for="H2" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1"><strong class="font-mono text-[color:var(--ink)]">H2</strong> · Altezza laterale</label><div class="relative"><input type="number" inputmode="decimal" step="any" min="0" id="H2" name="H2" placeholder="mm" class="interco-input w-full h-12 px-3 pr-11 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] font-mono tabular-nums text-[color:var(--ink)]"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono text-[color:var(--muted2)]" aria-hidden="true">mm</span></div></div><div><label for="L1" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1"><strong class="font-mono text-[color:var(--ink)]">L1</strong> · Largh. superiore</label><div class="relative"><input type="number" inputmode="decimal" step="any" min="0" id="L1" name="L1" placeholder="mm" class="interco-input w-full h-12 px-3 pr-11 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] font-mono tabular-nums text-[color:var(--ink)]"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono text-[color:var(--muted2)]" aria-hidden="true">mm</span></div></div><div><label for="L2" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1"><strong class="font-mono text-[color:var(--ink)]">L2</strong> · Largh. inferiore</label><div class="relative"><input type="number" inputmode="decimal" step="any" min="0" id="L2" name="L2" placeholder="mm" class="interco-input w-full h-12 px-3 pr-11 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] font-mono tabular-nums text-[color:var(--ink)]"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono text-[color:var(--muted2)]" aria-hidden="true">mm</span></div></div><div><label for="S1" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1"><strong class="font-mono text-[color:var(--ink)]">S1</strong> · Spessore sup.</label><div class="relative"><input type="number" inputmode="decimal" step="any" min="0" id="S1" name="S1" placeholder="mm" class="interco-input w-full h-12 px-3 pr-11 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] font-mono tabular-nums text-[color:var(--ink)]"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono text-[color:var(--muted2)]" aria-hidden="true">mm</span></div></div><div><label for="S2" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1"><strong class="font-mono text-[color:var(--ink)]">S2</strong> · Spessore inf.</label><div class="relative"><input type="number" inputmode="decimal" step="any" min="0" id="S2" name="S2" placeholder="mm" class="interco-input w-full h-12 px-3 pr-11 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px] font-mono tabular-nums text-[color:var(--ink)]"><span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono text-[color:var(--muted2)]" aria-hidden="true">mm</span></div></div></div>
+        <div class="md:col-span-5 bg-[#05070A] rounded-[12px] border border-[#262B33] p-3">
+          <div class="flex items-center justify-between mb-2 px-1"><span class="text-[10.5px] font-mono uppercase tracking-wider text-[#A1A1AA]">Schema porta posteriore</span><button type="button" data-zoom="porta-misure.png" data-title="Quote della porta posteriore" data-cap="Dove si misurano L1, L2, H1, H2." class="text-[12px] font-mono text-[color:var(--redtext)] hover:underline min-h-[32px]">Ingrandisci ↗</button></div>
+          <button type="button" data-zoom="porta-misure.png" data-title="Quote della porta posteriore" data-cap="Dove si misurano L1, L2, H1, H2." class="w-full rounded-[8px] overflow-hidden bg-black flex items-center justify-center border border-[#18181B]"><img src="porta-misure.png" alt="Porta posteriore con le quote L1, L2, H1 e H2" width="321" height="755" class="w-full max-h-[320px] object-contain" loading="lazy"></button>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="block" aria-labelledby="s3">
-  <h2 id="s3"><span class="n">03</span>Misure della porta posteriore</h2>
-  <p class="hint">Da prendere a ogni prova. L1 e L2 larghezza superiore e inferiore; H1 altezza centrale, H2 altezza laterale; S1 e S2 spessore superiore e inferiore con il calibro.</p>
-  <div class="card">
-    <div class="fig">
-      <div>
-        <div class="grid2">
-          <div><label class="field" for="H1">H1 · altezza centrale</label><input type="number" inputmode="decimal" step="any" min="0" id="H1" name="H1" placeholder="mm"></div><div><label class="field" for="H2">H2 · altezza laterale</label><input type="number" inputmode="decimal" step="any" min="0" id="H2" name="H2" placeholder="mm"></div>
-          <div><label class="field" for="L1">L1 · larghezza superiore</label><input type="number" inputmode="decimal" step="any" min="0" id="L1" name="L1" placeholder="mm"></div><div><label class="field" for="L2">L2 · larghezza inferiore</label><input type="number" inputmode="decimal" step="any" min="0" id="L2" name="L2" placeholder="mm"></div>
-          <div><label class="field" for="S1">S1 · spessore superiore <span class="opt">calibro</span></label><input type="number" inputmode="decimal" step="any" min="0" id="S1" name="S1" placeholder="mm"></div><div><label class="field" for="S2">S2 · spessore inferiore <span class="opt">calibro</span></label><input type="number" inputmode="decimal" step="any" min="0" id="S2" name="S2" placeholder="mm"></div>
-        </div>
+    <section id="sec-04" class="step-section bg-[var(--surface)] rounded-[12px] border border-[color:var(--line)] shadow-card p-5 sm:p-6" aria-labelledby="h04">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[color:var(--line2)]"><div class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded-[6px] bg-[var(--chip)] text-white text-[12px] font-mono font-bold">04</span><h2 id="h04" class="text-[16px] font-semibold text-[color:var(--ink)]">Ganci utilizzati</h2></div></div>
+      <p id="ganciRef" class="text-[13px] text-[color:var(--ink2)] mb-3 p-3 rounded-[9px] bg-[var(--inset)] border border-[color:var(--line)]"></p>
+      <div class="space-y-3"><div class="p-3 rounded-[9px] bg-[var(--inset)] border border-[color:var(--line)] space-y-3"><span class="block text-[14px] font-semibold text-[color:var(--ink)]" id="lgs">Gancio superiore</span><div class="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="lgs"><label class="choice"><input type="radio" name="gs" value="Standard"><span>Standard</span></label><label class="choice"><input type="radio" name="gs" value="Speciale"><span>Speciale</span></label></div><div id="gscWrap" hidden><label for="gsc" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Codice gancio speciale</label><input type="text" id="gsc" name="gsc" placeholder="Codice del gancio" class="interco-input w-full h-12 px-3 rounded-[8px] border border-[#E0121E]/60 bg-[var(--surface)] text-[15px] font-mono uppercase"></div></div><div class="p-3 rounded-[9px] bg-[var(--inset)] border border-[color:var(--line)] space-y-3"><span class="block text-[14px] font-semibold text-[color:var(--ink)]" id="lgi">Gancio inferiore</span><div class="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="lgi"><label class="choice"><input type="radio" name="gi" value="Standard"><span>Standard</span></label><label class="choice"><input type="radio" name="gi" value="Speciale"><span>Speciale</span></label></div><div id="gicWrap" hidden><label for="gic" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Codice gancio speciale</label><input type="text" id="gic" name="gic" placeholder="Codice del gancio" class="interco-input w-full h-12 px-3 rounded-[8px] border border-[#E0121E]/60 bg-[var(--surface)] text-[15px] font-mono uppercase"></div></div></div>
+    </section>
+
+    <section id="sec-05" class="step-section bg-[var(--surface)] rounded-[12px] border border-[color:var(--line)] shadow-card p-5 sm:p-6" aria-labelledby="h05">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[color:var(--line2)]"><div class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded-[6px] bg-[#E0121E] text-white text-[12px] font-mono font-bold">05</span><h2 id="h05" class="text-[16px] font-semibold text-[color:var(--ink)]">Esito della prova</h2></div></div>
+      <div class="space-y-2.5 mb-4" role="radiogroup" aria-labelledby="h05"><label class="choice out out-ok"><input type="radio" name="esito" value="Approvata standard"><span>Approvata standard</span></label><label class="choice out out-sp"><input type="radio" name="esito" value="Approvata con ganci speciali"><span>Approvata con ganci speciali</span></label><label class="choice out out-ko"><input type="radio" name="esito" value="Non approvata"><span>Non approvata</span></label></div>
+      <label for="note" class="block text-[12px] font-medium text-[color:var(--muted2)] mb-1">Note</label>
+      <textarea id="note" name="note" rows="3" placeholder="Interferenze, spoiler, serigrafie, tutto ciò che serve per la lista applicabilità" class="interco-input w-full p-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[14px]"></textarea>
+      <div class="mt-6 pt-5 border-t border-[color:var(--line2)]">
+        <h3 class="text-[14px] font-semibold">Foto <span class="text-[color:var(--muted2)] font-normal">facoltative</span></h3>
+        <p class="hint mt-1">Scatta in serie: dopo ogni foto tocca di nuovo «Scatta foto». Le foto restano sul dispositivo e partono insieme alla prova, anche senza rete. Controlla le miniature prima di salvare.</p>
+        <div class="flex flex-wrap gap-3 mt-3"><button type="button" id="shot" class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white">Scatta foto</button><button type="button" id="pick" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]">Dalla galleria</button></div>
+        <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" multiple hidden>
+        <ul id="thumbs" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 list-none p-0"></ul>
+        <p class="hint mt-3" id="fcount">Nessuna foto allegata.</p>
       </div>
-      <figure><img src="porta-misure.png" alt="Porta posteriore con le quote L1, L2, H1 e H2" width="318" height="737" loading="lazy"><figcaption>Dove si misurano L1, L2, H1, H2.</figcaption></figure>
+    </section>
+
+    <div class="bg-[var(--surface)] rounded-[12px] border border-[color:var(--line)] shadow-card p-4 grid grid-cols-2 gap-3">
+      <button type="button" id="prev" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]">← Indietro</button>
+      <div class="col-span-2 order-last flex items-center justify-center gap-2 pt-1"><button type="button" id="reset" class="h-11 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]">Nuova prova</button><button type="button" id="print" class="h-11 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13px] font-medium text-[color:var(--ink2)]">Stampa / PDF</button></div>
+      <button type="button" id="next" class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white">Avanti →</button>
+      <button type="button" id="save" class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white" hidden>Salva la prova ✓</button>
     </div>
-  </div>
-</section>
 
-<section class="block" aria-labelledby="s4">
-  <h2 id="s4"><span class="n">04</span>Quota H</h2>
-  <p class="hint">Confronto tra la quota misurata e l'altezza della porta posteriore doppia indicata nella lista.</p>
-  <div class="grid2">
-    <div><label class="field" for="qh">Quota H rilevata</label><input type="number" inputmode="decimal" step="any" min="0" id="qh" name="qh" placeholder="mm"></div>
-    <div><label class="field" for="qdb">Quota H da database <span class="opt">mm</span></label><input type="text" id="qdb" name="qdb" readonly placeholder="Si compila con il modello"></div>
-  </div>
-  <p class="ref">Differenza: <span class="diff" id="diff">in attesa dei due valori</span></p>
-  <p class="ref" id="dbnote"></p>
-</section>
+    <section id="qbox" class="bg-[var(--surface)] rounded-[12px] border border-[color:var(--line)] shadow-card p-5 sm:p-6" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-[color:var(--line2)]"><div><h2 class="text-[15px] font-semibold">Prove da inviare</h2><p class="text-[12px] text-[color:var(--muted2)]">Salvate sul dispositivo, partono appena c’è rete.</p></div>
+        <button type="button" id="sendnow" class="h-11 px-4 rounded-[8px] bg-[var(--chip)] hover:bg-[var(--chiph)] text-white text-[13px] font-semibold">Invia ora</button></div>
+      <ul id="qlist" class="space-y-2.5 list-none p-0 m-0"></ul>
+    </section>
+  </form>
+  <footer class="max-w-[880px] mx-auto mt-8 text-[12px] text-[color:var(--muted2)]">Interco Hong Kong Ltd. · le prove si salvano sul dispositivo e si inviano al database appena c’è rete.</footer>
+</main>
 
-<section class="block" aria-labelledby="s5">
-  <h2 id="s5"><span class="n">05</span>Ganci utilizzati</h2>
-  <p class="ref" id="ganciRef"></p>
-  <div class="grid2">
-    <div><span class="lbl" id="lgs">Gancio superiore</span>
-      <div class="choices" role="radiogroup" aria-labelledby="lgs"><label class="choice"><input type="radio" name="gs" value="Standard">Standard</label><label class="choice"><input type="radio" name="gs" value="Speciale">Speciale</label></div>
-      <label class="field" for="gsc">Codice se speciale</label><input type="text" id="gsc" name="gsc" placeholder="Codice del gancio"></div>
-    <div><span class="lbl" id="lgi">Gancio inferiore</span>
-      <div class="choices" role="radiogroup" aria-labelledby="lgi"><label class="choice"><input type="radio" name="gi" value="Standard">Standard</label><label class="choice"><input type="radio" name="gi" value="Speciale">Speciale</label></div>
-      <label class="field" for="gic">Codice se speciale</label><input type="text" id="gic" name="gic" placeholder="Codice del gancio"></div>
-  </div>
-</section>
-
-<section class="block esito" aria-labelledby="s6">
-  <h2 id="s6"><span class="n">06</span>Esito della prova</h2>
-  <div class="choices" role="radiogroup" aria-labelledby="s6">
-    <label class="choice"><input type="radio" name="esito" value="Approvata standard">Approvata standard</label>
-    <label class="choice"><input type="radio" name="esito" value="Approvata con ganci speciali">Approvata con ganci speciali</label>
-    <label class="choice"><input type="radio" name="esito" value="Non approvata">Non approvata</label>
-  </div>
-  <label class="field" for="note">Note</label>
-  <textarea id="note" name="note" placeholder="Interferenze, spoiler, serigrafie, tutto ciò che serve per la lista applicabilità"></textarea>
-</section>
-
-<section class="block fotosec" aria-labelledby="s7">
-  <h2 id="s7"><span class="n">07</span>Foto <span class="opt">facoltative</span></h2>
-  <p class="hint">Scatta in serie: dopo ogni foto tocca di nuovo «Scatta foto». Le foto restano sul dispositivo e partono insieme alla prova, anche senza rete. Controlla le miniature prima di salvare.</p>
-  <div class="foto-bar">
-    <button type="button" class="btn" id="shot">Scatta foto</button>
-    <button type="button" class="btn btn-ghost" id="pick">Dalla galleria</button>
-  </div>
-  <input type="file" id="fcam" accept="image/*" capture="environment" hidden>
-  <input type="file" id="fgal" accept="image/*" multiple hidden>
-  <ul class="thumbs" id="thumbs"></ul>
-  <p class="ref" id="fcount">Nessuna foto allegata.</p>
-</section>
-
-<div class="msg" id="err" role="alert" hidden></div>
-<div class="msg okmsg" id="ok" role="status" hidden></div>
-<div class="actions">
-  <button type="button" class="btn" id="save">Salva la prova</button>
-  <button type="button" class="btn btn-ghost" id="print">Stampa o PDF</button>
-  <button type="button" class="btn btn-ghost" id="reset">Nuova prova</button>
-</div>
-<div class="msg" id="listmsg" role="alert" hidden>La lista dei veicoli non è ancora sul dispositivo. Collegati alla rete una volta e riapri l’app.</div>
-<div class="qbox" id="qbox" hidden><h2>Prove da inviare</h2><ul id="qlist"></ul><button type="button" class="btn btn-ghost" id="sendnow">Invia ora</button></div>
-</form>
-<footer>Interco Hong Kong Ltd. · le prove si salvano sul dispositivo e si inviano al database appena c’è rete.</footer>
-</div>
-
-<dialog id="login"><form id="lform" method="dialog"><h2>Accedi</h2><p class="hint">Account dell’operatore. Serve la rete solo per il primo accesso.</p>
-<div class="msg" id="lmsg" role="alert" hidden></div>
-<label class="field" for="lemail">Email</label><input type="email" id="lemail" autocomplete="username" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
-<label class="field" for="lpw">Password</label><input type="password" id="lpw" autocomplete="current-password" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
-<div class="actions" style="margin-top:20px"><button class="btn" id="lgo" type="submit">Accedi</button><button type="button" class="btn btn-ghost" id="lcancel" hidden>Chiudi</button></div>
-<p class="hint" style="margin:16px 0 0">Non riesci ad accedere? Chiedi le credenziali a Interco.</p></form></dialog>
-<dialog id="pwdlg"><form id="pform" method="dialog"><h2>Scegli la tua password</h2><p class="hint">Almeno 8 caratteri. La userai per entrare in app.</p>
-<div class="msg" id="pwerr" role="alert" hidden></div>
-<label class="field" for="pw1">Nuova password</label><input type="password" id="pw1" autocomplete="new-password" minlength="8" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
-<label class="field" for="pw2">Ripeti la password</label><input type="password" id="pw2" autocomplete="new-password" minlength="8" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
-<div class="actions" style="margin-top:20px"><button class="btn" type="submit">Salva la password</button></div></form></dialog>
-<dialog id="namedlg"><form id="nform" method="dialog"><h2>Come ti chiami?</h2><p class="hint">Il nome compare nell’app e riempie da solo il campo Operatore.</p>
-<label class="field" for="nname">Nome</label><input type="text" id="nname" autocomplete="given-name" required style="width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)">
-<div class="actions" style="margin-top:20px"><button class="btn" type="submit">Continua</button></div></form></dialog>
-<dialog id="biooffer"><h2>Accesso con impronta o volto</h2><p class="hint">Dalla prossima volta entri con impronta o volto invece della password. Vale solo su questo dispositivo.</p>
-<div class="msg" id="berr" role="alert" hidden></div>
-<div class="actions" style="margin-top:20px"><button class="btn" id="bon" type="button">Attiva</button><button type="button" class="btn btn-ghost" id="boff">Non ora</button></div></dialog>
-<dialog id="lock"><h2>App bloccata</h2><p class="hint">Sblocca con impronta o volto.</p>
-<div class="msg" id="lerr" role="alert" hidden></div>
-<div class="actions" style="margin-top:20px"><button class="btn" id="lbio" type="button">Sblocca</button><button type="button" class="btn btn-ghost" id="lpass">Usa la password</button></div></dialog>
+<dialog id="login"><form id="lform" method="dialog" class="p-6"><h2 class="text-[17px] font-semibold">Accedi</h2><p class="hint mt-1">Account dell’operatore. Serve la rete solo per il primo accesso.</p>
+  <div class="msg mt-3" id="lmsg" role="alert" hidden></div><label for="lemail" class="block text-[12px] font-medium text-[color:var(--muted2)] mt-4 mb-1">Email</label><input type="email" id="lemail" autocomplete="username" required class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px]"><label for="lpw" class="block text-[12px] font-medium text-[color:var(--muted2)] mt-4 mb-1">Password</label><input type="password" id="lpw" autocomplete="current-password" required class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px]">
+  <div class="flex gap-2 mt-5"><button class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white" id="lgo" type="submit">Accedi</button><button type="button" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]" id="lcancel" hidden>Chiudi</button></div>
+  <p class="hint mt-4">Non riesci ad accedere? Chiedi le credenziali a Interco.</p></form></dialog>
+<dialog id="pwdlg"><form id="pform" method="dialog" class="p-6"><h2 class="text-[17px] font-semibold">Scegli la tua password</h2><p class="hint mt-1">Almeno 8 caratteri. La userai per entrare in app.</p>
+  <div class="msg mt-3" id="pwerr" role="alert" hidden></div><label for="pw1" class="block text-[12px] font-medium text-[color:var(--muted2)] mt-4 mb-1">Nuova password</label><input type="password" id="pw1" autocomplete="new-password" minlength="8" required class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px]"><label for="pw2" class="block text-[12px] font-medium text-[color:var(--muted2)] mt-4 mb-1">Ripeti la password</label><input type="password" id="pw2" autocomplete="new-password" minlength="8" required class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px]">
+  <div class="mt-5"><button class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white" type="submit">Salva la password</button></div></form></dialog>
+<dialog id="namedlg"><form id="nform" method="dialog" class="p-6"><h2 class="text-[17px] font-semibold">Come ti chiami?</h2><p class="hint mt-1">Il nome compare nell’app e riempie da solo il campo Operatore.</p>
+  <label for="nname" class="block text-[12px] font-medium text-[color:var(--muted2)] mt-4 mb-1">Nome</label><input type="text" id="nname" autocomplete="given-name" required class="interco-input w-full h-12 px-3 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[15px]"><div class="mt-5"><button class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white" type="submit">Continua</button></div></form></dialog>
+<dialog id="biooffer"><div class="p-6"><h2 class="text-[17px] font-semibold">Accesso con impronta o volto</h2><p class="hint mt-1">Dalla prossima volta entri con impronta o volto invece della password. Vale solo su questo dispositivo.</p>
+  <div class="msg mt-3" id="berr" role="alert" hidden></div><div class="flex gap-2 mt-5"><button class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white" id="bon" type="button">Attiva</button><button type="button" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]" id="boff">Non ora</button></div></div></dialog>
+<dialog id="lock"><div class="p-6"><h2 class="text-[17px] font-semibold">App bloccata</h2><p class="hint mt-1">Sblocca con impronta o volto.</p>
+  <div class="msg mt-3" id="lerr" role="alert" hidden></div><div class="flex gap-2 mt-5"><button class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white" id="lbio" type="button">Sblocca</button><button type="button" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]" id="lpass">Usa la password</button></div></div></dialog>
+<dialog id="accdlg"><div class="p-6"><div class="flex items-center justify-between"><h2 class="text-[17px] font-semibold">Account operatore</h2><button type="button" id="accclose" class="w-10 h-10 rounded-[8px] hover:bg-[var(--hover)] text-[color:var(--muted2)]" aria-label="Chiudi">✕</button></div>
+  <p class="mt-3 text-[15px] font-semibold" id="accName"></p><p class="hint" id="accMail"></p><p class="hint mt-1"><span id="acct"></span></p>
+  <div class="flex flex-col gap-2 mt-5"><button type="button" id="themebtn2" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]"></button><button type="button" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]" id="biobtn" hidden></button><button type="button" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]" id="logout">Esci</button></div></div></dialog>
+<dialog id="lbdlg" class="wide" style="background:#111827;color:#fff;border-color:rgba(255,255,255,.15)"><div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between"><h3 id="lbTitle" class="text-[14px] font-semibold"></h3><button type="button" id="lbclose" class="w-10 h-10 rounded hover:bg-[var(--surface)]/10 text-gray-300" aria-label="Chiudi">✕</button></div>
+  <div class="p-4 bg-black flex items-center justify-center"><img id="lbImg" alt="" class="max-h-[70vh] w-auto max-w-full object-contain bg-[var(--surface)]"></div><p id="lbCap" class="px-5 py-3 text-[13px] text-gray-300"></p></dialog>
+<dialog id="printdlg" class="wide"><div class="no-print px-6 py-4 border-b border-[color:var(--line)] flex items-center justify-between bg-[var(--inset2)]"><h3 class="text-[15px] font-semibold">Anteprima scheda · Interco HK</h3><button type="button" id="printclose" class="w-10 h-10 rounded-[6px] text-[color:var(--muted2)] hover:bg-[var(--hover)]" aria-label="Chiudi">✕</button></div>
+  <div class="pbody p-6 overflow-y-auto max-h-[70vh] bg-[var(--inset)]"><div id="sheet" class="bg-white border border-[#E5E7EB] rounded-[8px] p-6"></div></div>
+  <div class="no-print px-6 py-3.5 border-t border-[color:var(--line)] flex justify-end gap-2"><button type="button" class="h-12 px-4 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13.5px] font-medium text-[color:var(--ink2)]" onclick="document.getElementById('printdlg').close()">Chiudi</button><button type="button" id="printgo" class="btn-primary h-12 px-5 rounded-[8px] text-[14px] font-semibold text-white">Stampa / PDF</button></div></dialog>
 <script>
 const SB='https://fjylhegkfusbmmruejyf.supabase.co',KEY='sb_publishable_qOhPO7yX9Vj9o7lFy8NjQA_CKUuy-NI';
 const $=id=>document.getElementById(id);
@@ -301,28 +232,23 @@ function modelli(){const m=selM.value;selMo.length=1;
   selMo.disabled=false;selMo.options[0].text='Scegli il modello';
   [...new Set(DB.filter(r=>r.m===m).map(r=>r.mo))].forEach(x=>selMo.add(new Option(x,x)));ref();}
 function altezze(){const rs=DB.filter(r=>r.m===selM.value&&r.mo===selMo.value);
-  hbox.innerHTML=rs.map(r=>'<label class="choice"><input type="radio" name="altezza" value="'+r.h+'"'+(rs.length===1?' checked':'')+'>'+r.h+(r.mm?' · '+r.mm+' mm':'')+'</label>').join('')||'<span class="hint">Nessuna versione in lista.</span>';
+  hbox.innerHTML=rs.map(r=>'<label class="choice"><input type="radio" name="altezza" value="'+r.h+'"'+(rs.length===1?' checked':'')+'><span>'+r.h+(r.mm?' · '+r.mm+' mm':'')+'</span></label>').join('')||'<span class="hint">Nessuna versione in lista.</span>';
   hbox.querySelectorAll('input').forEach(i=>i.addEventListener('change',ref));ref();}
 function cur(){return DB.find(r=>r.m===selM.value&&r.mo===selMo.value&&r.h===(document.querySelector('input[name=altezza]:checked')||{}).value)}
 function ref(){const r=cur();
-  $('qdb').value=r&&r.mm?r.mm:'';
-  $('dbnote').textContent=r?(r.mm?'Affidabilità del dato: '+(r.a||'non indicata')+'. Fascia '+(r.f||'n.d.')+'.':'Per questa versione la lista non riporta la quota: confronta con la scheda tecnica del costruttore.'):'';
   const g=[];if(r&&r.gs)g.push('<b>Superiore previsto:</b> '+esc(r.gs));if(r&&r.gi)g.push('<b>Inferiore previsto:</b> '+esc(r.gi));
   $('ganciRef').innerHTML=g.length?'Dalla lista: '+g.join(' · ')+(r.tot?' · altezza totale rilevata '+esc(r.tot):''):(r?'Per questa versione la lista non riporta ancora i ganci provati.':'');
-  diff();}
+  updateSummary();}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function dnum(){const a=parseFloat($('qh').value),b=parseFloat($('qdb').value);return isNaN(a)||isNaN(b)?null:Math.round((a-b)*10)/10}
-function diff(){const x=dnum(),d=$('diff');
-  if(x===null){d.textContent='in attesa dei due valori';d.className='diff';return}
-  d.textContent=(x>0?'+':'')+x+' mm';d.className='diff'+(Math.abs(x)>50?' warn':'');}
-selM.addEventListener('change',modelli);selMo.addEventListener('change',altezze);$('qh').addEventListener('input',diff);
+selM.addEventListener('change',modelli);selMo.addEventListener('change',altezze);
 const REQ=['data','operatore','marca','modello','targa','serie','foroSup','foroInf'];
+const STEP_OF={data:1,operatore:1,marca:1,modello:1,targa:1,serie:1,foroSup:2,foroInf:2};
 function val(n){const e=document.querySelector('[name='+n+']:checked');if(e)return e.value;const i=$(n);return i?i.value:''}
-function check(){const miss=[];
-  REQ.forEach(i=>{const e=$(i);const bad=!e.value.trim();e.classList.toggle('invalid',bad);if(bad)miss.push(e.labels[0].firstChild.textContent.trim())});
-  if(selMo.value&&!val('altezza'))miss.push('Altezza del veicolo');
-  if(!val('esito'))miss.push('Esito della prova');
-  const e=$('err');if(miss.length){e.hidden=false;e.textContent='Manca: '+miss.join(', ')+'.';return false}e.hidden=true;return true}
+function check(){const miss=[],st=[];
+  REQ.forEach(i=>{const e=$(i),bad=!e.value.trim();(e.type==='hidden'?$(i+'Box'):e).classList.toggle('invalid',bad);if(bad){miss.push(e.dataset.lbl);st.push(STEP_OF[i])}});
+  if(selMo.value&&!val('altezza')){miss.push('Altezza del veicolo');st.push(1)}
+  if(!val('esito')){miss.push('Esito della prova');st.push(5)}
+  const e=$('err');if(miss.length){e.hidden=false;e.textContent='Manca: '+miss.join(', ')+'.';goToWizardStep(Math.min(...st));return false}e.hidden=true;return true}
 const T=v=>{v=String(v==null?'':v).trim();return v===''?null:v};
 const N=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x};
 function build(){const L=cur(),rec=Object.assign({},L.row);
@@ -330,7 +256,7 @@ function build(){const L=cur(),rec=Object.assign({},L.row);
     data_prova:T(val('data')),operatore:T(val('operatore')),targa:T(val('targa').toUpperCase().replace(/\s+/g,'')),serie_produzione:T(val('serie')),vin:T(val('vin').toUpperCase()),
     foro_superiore:T(val('foroSup')),foro_inferiore:T(val('foroInf')),
     h1_mm:N($('H1').value),h2_mm:N($('H2').value),l1_mm:N($('L1').value),l2_mm:N($('L2').value),s1_mm:N($('S1').value),s2_mm:N($('S2').value),
-    quota_h_rilevata_mm:N($('qh').value),quota_h_database_mm:N($('qdb').value),differenza_mm:dnum(),
+    
     gancio_superiore_tipo:T(val('gs')),gancio_superiore_codice:T(val('gsc')),gancio_inferiore_tipo:T(val('gi')),gancio_inferiore_codice:T(val('gic')),
     esito:T(val('esito')),note:T(val('note'))})}
 /* ---------- foto in serie: restano sul dispositivo finché la prova non è inviata ---------- */
@@ -343,7 +269,7 @@ const extOf=t=>({'image/png':'png','image/webp':'webp'})[t]||'jpg';
 const fPut=o=>tx('readwrite',s=>s.put(o),'bozza'),fDel=k=>tx('readwrite',s=>s.delete(k),'bozza'),fAll=()=>tx('readonly',s=>s.getAll(),'bozza').then(a=>(a||[]).sort((x,y)=>x._t-y._t)),fClear=()=>tx('readwrite',s=>s.clear(),'bozza');
 function renderFoto(){
   $('thumbs').innerHTML=FOTO.map((f,i)=>{if(!f.url)f.url=URL.createObjectURL(f.blob);
-    return '<li><img alt="Foto '+(i+1)+'" src="'+f.url+'"><span class="num">'+(i+1)+'</span><input type="text" data-cap="'+f.id+'" aria-label="Didascalia foto '+(i+1)+'" placeholder="Didascalia (facoltativa)" value="'+esc(f.cap)+'"><button type="button" class="btn btn-ghost" data-rm="'+f.id+'">Elimina</button></li>'}).join('');
+    return '<li class="relative rounded-[10px] border border-[color:var(--line)] bg-[var(--surface)] overflow-hidden"><img class="block w-full aspect-[4/3] object-cover" alt="Foto '+(i+1)+'" src="'+f.url+'"><span class="absolute top-0 left-0 bg-[#E0121E] text-white font-mono text-[12px] font-bold px-2 py-0.5">'+(i+1)+'</span><div class="p-2 space-y-2"><input type="text" class="interco-input w-full h-10 px-2.5 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[13px]" data-cap="'+f.id+'" aria-label="Didascalia foto '+(i+1)+'" placeholder="Didascalia (facoltativa)" value="'+esc(f.cap)+'"><button type="button" class="w-full h-10 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] hover:bg-[var(--hover)] text-[13px] font-medium" data-rm="'+f.id+'">Elimina</button></div></li>'}).join('');
   $('fcount').textContent=FOTO.length?FOTO.length+(FOTO.length===1?' foto allegata':' foto allegate')+' · partono insieme alla prova.':'Nessuna foto allegata.'}
 async function addFiles(fl){const e=$('err');
   for(const file of [...fl]){
@@ -359,7 +285,7 @@ $('shot').addEventListener('click',()=>$('fcam').click());$('pick').addEventList
 [$('fcam'),$('fgal')].forEach(i=>i.addEventListener('change',async()=>{const fl=[...i.files];i.value='';await addFiles(fl)}));
 $('thumbs').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.cap;if(!id)return;const f=FOTO.find(x=>x.id===id);if(f){f.cap=e.target.value;fPut({id:f.id,_t:f._t,blob:f.blob,cap:f.cap}).catch(()=>{})}});
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const f=FOTO.find(x=>x.id===b.dataset.rm);if(!f)return;if(f.url)URL.revokeObjectURL(f.url);FOTO=FOTO.filter(x=>x!==f);fDel(f.id).catch(()=>{});renderFoto()});
-function resetForm(keep){const op=(ses&&ses.name)||$('operatore').value;HTMLFormElement.prototype.reset.call($('f'));modelli();$('data').value=today();$('foroInf').value='B7';if(keep)$('operatore').value=op;$('err').hidden=true;document.querySelectorAll('.invalid').forEach(x=>x.classList.remove('invalid'));diff();clearDraft();fotoReset()}
+function resetForm(keep){const op=(ses&&ses.name)||$('operatore').value;HTMLFormElement.prototype.reset.call($('f'));modelli();$('data').value=today();$('foroSup').value='';$('foroInf').value='B7';renderHoles();if(keep)$('operatore').value=op;$('err').hidden=true;document.querySelectorAll('.invalid').forEach(x=>x.classList.remove('invalid'));syncHooks();updateSummary();goToWizardStep(1);clearDraft();fotoReset()}
 $('save').addEventListener('click',async()=>{$('ok').hidden=true;if(!check())return;
   if(busyF){const m=$('err');m.hidden=false;m.textContent='Attendi: una foto è ancora in elaborazione.';return}
   const rec=build(),fotos=FOTO.map((f,i)=>({foto_uuid:f.id,blob:f.blob,ext:extOf(f.blob.type),cap:f.cap,pos:i+1}));
@@ -367,12 +293,12 @@ $('save').addEventListener('click',async()=>{$('ok').hidden=true;if(!check())ret
   resetForm(true);await render();
   $('ok').hidden=false;$('ok').textContent='Prova salvata sul dispositivo ('+rec.targa+(fotos.length?', '+fotos.length+(fotos.length===1?' foto':' foto'):'')+'). '+(navigator.onLine?'Invio in corso…':'Senza rete: sarà inviata appena torna la connessione.');
   window.scrollTo({top:0,behavior:'smooth'});sync();});
-$('print').addEventListener('click',()=>window.print());
+$('print').addEventListener('click',openPrintModal);
 $('reset').addEventListener('click',()=>{if((!emptyDraft(getDraft())||FOTO.length)&&!confirm('Cancellare i dati inseriti in questa prova?'))return;resetForm(false)});
 /* ---------- bozza: la prova in corso non si perde mai ---------- */
-const FIELDS=['data','operatore','targa','serie','vin','foroSup','foroInf','H1','H2','L1','L2','S1','S2','qh','gsc','gic','note'];
+const FIELDS=['data','operatore','targa','serie','vin','foroSup','foroInf','H1','H2','L1','L2','S1','S2','gsc','gic','note'];
 function getDraft(){const d={marca:selM.value,modello:selMo.value,altezza:val('altezza'),gs:val('gs'),gi:val('gi'),esito:val('esito')};FIELDS.forEach(i=>d[i]=$(i).value);return d}
-function emptyDraft(d){return !(d.marca||d.targa||d.serie||d.vin||d.H1||d.H2||d.L1||d.L2||d.S1||d.S2||d.qh||d.gs||d.gi||d.esito||d.gsc||d.gic||d.note)}
+function emptyDraft(d){return !(d.marca||d.targa||d.serie||d.vin||d.H1||d.H2||d.L1||d.L2||d.S1||d.S2||d.gs||d.gi||d.esito||d.gsc||d.gic||d.note)}
 let dt,draftDone=false;
 function saveDraft(){clearTimeout(dt);const d=getDraft();if(emptyDraft(d))ls.del('pf_draft');else ls.set('pf_draft',d)}
 function clearDraft(){clearTimeout(dt);ls.del('pf_draft')}
@@ -383,7 +309,7 @@ function restoreDraft(){if(draftDone)return;const d=ls.get('pf_draft');if(!d)ret
   FIELDS.forEach(i=>{if(d[i]!=null&&d[i]!=='')$(i).value=d[i]});
   if(d.marca){selM.value=d.marca;modelli();if(d.modello){selMo.value=d.modello;altezze();if(d.altezza){const r=document.querySelector('input[name=altezza][value="'+d.altezza+'"]');if(r)r.checked=true;ref()}}}
   ['gs','gi','esito'].forEach(n=>{if(d[n]){const r=document.querySelector('input[name='+n+'][value="'+d[n]+'"]');if(r)r.checked=true}});
-  diff();$('ok').hidden=false;$('ok').textContent='Ripristinata la prova che stavi compilando.'}
+  renderHoles();syncHooks();updateSummary();$('ok').hidden=false;$('ok').textContent='Ripristinata la prova che stavi compilando.'}
 /* ---------- invio ---------- */
 let syncing=false;
 async function upFoto(it,f){ /* carica una foto nel bucket privato; se esiste già (invio ripetuto) conta come fatta */
@@ -411,12 +337,12 @@ async function sync(){if(syncing||!ses)return;syncing=true;let authFail=false;
   await render();}
 /* ---------- barra di stato e coda ---------- */
 async function render(){const q=await qAll(),on=navigator.onLine;
-  $('st').className='pill '+(on?'on':'off');$('st').textContent=on?'In linea':'Senza rete';
+  $('st').textContent=on?'In linea':'Senza rete';$('stdot').className='w-2 h-2 rounded-full '+(!on?'bg-[#E0121E]':q.length?'bg-amber-500':'bg-emerald-500');
   $('qn').textContent=q.length?q.length+(q.length===1?' prova da inviare':' prove da inviare'):'Tutto inviato';
-  $('qn').className='pill'+(q.length?' warn':'');
+  
   $('acct').textContent=ses?(ses.name||''):'';$('biobtn').hidden=!(BIO_OK||ls.get('pf_bio'));$('biobtn').textContent=ls.get('pf_bio')?'Disattiva impronta/volto':'Attiva impronta/volto';
   $('qbox').hidden=!q.length;
-  $('qlist').innerHTML=q.map(it=>'<li><span><b>'+esc(it.rec.targa||'')+'</b> · '+esc(it.rec.marca+' '+it.rec.modello+' '+it.rec.altezza_codice)+' · '+esc(it.rec.data_prova||'')+((it.fotos&&it.fotos.length)?' · '+it.fotos.length+' foto':'')+'<br><span class="'+(it._err?'bad':'opt')+'">'+(it._err?'Rifiutata dal server: '+esc(it._err):'In attesa di invio')+'</span></span>'+(it._err?'<button type="button" class="btn btn-ghost" data-del="'+it.client_uuid+'">Elimina</button>':'')+'</li>').join('');
+  $('qlist').innerHTML=q.map(it=>'<li class="flex items-center justify-between gap-3 p-3 rounded-[9px] bg-[var(--inset)] border border-[color:var(--line)]"><span class="text-[13px]"><b class="font-mono">'+esc(it.rec.targa||'')+'</b> · '+esc(it.rec.marca+' '+it.rec.modello+' '+it.rec.altezza_codice)+' · '+esc(it.rec.data_prova||'')+((it.fotos&&it.fotos.length)?' · '+it.fotos.length+' foto':'')+'<br><span class="text-[12px] '+(it._err?'text-[#B3261E] font-medium':'text-[color:var(--muted2)]')+'">'+(it._err?'Rifiutata dal server: '+esc(it._err):'In attesa di invio')+'</span></span>'+(it._err?'<button type="button" class="px-3 h-9 rounded-[8px] border border-[color:var(--line)] bg-[var(--surface)] text-[12.5px] font-medium" data-del="'+it.client_uuid+'">Elimina</button>':'')+'</li>').join('');
   $('qlist').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{if(confirm('Eliminare questa prova rifiutata dal server? I dati si perdono.')){await qDel(b.dataset.del);render()}}));}
 $('sendnow').addEventListener('click',()=>{if(!navigator.onLine){$('err').hidden=false;$('err').textContent='Senza rete: l’invio parte da solo appena torna la connessione.';return}sync()});
 addEventListener('online',()=>{render();sync()});addEventListener('offline',render);
@@ -424,13 +350,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 /* ---------- accesso ---------- */
 function openLogin(msg){$('lmsg').textContent=msg||'';$('lmsg').hidden=!msg;$('lemail').value=ls.get('pf_email')||(ses&&ses.email)||$('lemail').value;$('lcancel').hidden=!DB.length;if(!$('login').open)$('login').showModal()}
 $('lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('lgo');b.disabled=true;$('lmsg').hidden=true;
-  try{const em=$('lemail').value.trim(),pw=$('lpw').value;saveSes(await authCall('token?grant_type=password',{email:em,password:pw}));fresh();ls.set('pf_email',em);$('lmsg').className='msg';
+  try{const em=$('lemail').value.trim(),pw=$('lpw').value;saveSes(await authCall('token?grant_type=password',{email:em,password:pw}));fresh();ls.set('pf_email',em);
     try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:em,password:pw,name:ses.name||em}))}catch(x){}
     $('lpw').value='';$('login').close();unlocked=true;await afterLogin();await start()}
   catch(er){$('lmsg').hidden=false;$('lmsg').textContent=er.status===400?'Email o password non corrette.':(!navigator.onLine||er instanceof TypeError?'Serve la rete per accedere.':er.message)}
   b.disabled=false});
 $('lcancel').addEventListener('click',()=>$('login').close());
-$('logout').addEventListener('click',async()=>{const n=(await qAll()).length;if(n&&!confirm('Ci sono '+n+' prove non ancora inviate: restano sul dispositivo e partiranno al prossimo accesso. Uscire?'))return;
+$('logout').addEventListener('click',async()=>{$('accdlg').close();const n=(await qAll()).length;if(n&&!confirm('Ci sono '+n+' prove non ancora inviate: restano sul dispositivo e partiranno al prossimo accesso. Uscire?'))return;
   ses=null;ls.del('pf_session');await render();openLogin('')});
 /* ---------- nome, impronta/volto ---------- */
 let BIO_OK=false,unlocked=false,hiddenAt=0;
@@ -479,12 +405,67 @@ function askPassword(){return new Promise(res=>{$('pw1').value=$('pw2').value=''
       try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:ses.email,password:a,name:ses.name||ses.email}))}catch(x){}
       ls.set('pf_email',ses.email);$('pwdlg').close();res()}
     catch(x){$('pwerr').hidden=false;$('pwerr').textContent=x.message}}})}
+
+/* ---------- interfaccia a passi (solo presentazione) ---------- */
+const STEPS=['Veicolo','Fori','Porta','Ganci','Esito'];let step=1;
+function renderStepper(){
+  $('tabs').innerHTML=STEPS.map((l,i)=>{const n=i+1,a=n===step;
+    return '<button type="button" data-step="'+n+'"'+(a?' aria-current="step"':'')+' class="min-h-[48px] py-2 px-1 rounded-[8px] text-center transition-colors '+(a?'bg-[#E0121E] text-white':'bg-[var(--inset)] text-[color:var(--ink2)] hover:bg-[var(--hover)]')+'"><div class="font-mono text-[10.5px] font-bold">0'+n+'</div><div class="text-[11px] font-medium truncate">'+l+'</div></button>'}).join('');
+  for(let i=1;i<=5;i++)$('sec-0'+i).classList.toggle('wizard-active',i===step);
+  $('prev').disabled=step===1;$('next').hidden=step===5;$('save').hidden=step!==5}
+function goToWizardStep(n){step=Math.min(5,Math.max(1,n));renderStepper();window.scrollTo({top:0,behavior:'smooth'})}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b)goToWizardStep(+b.dataset.step)});
+$('prev').addEventListener('click',()=>goToWizardStep(step-1));$('next').addEventListener('click',()=>goToWizardStep(step+1));
+function renderHoles(){
+  [['topGrid','foroSup','T'],['botGrid','foroInf','B']].forEach(([g,f,p])=>{const sel=$(f).value;let h='';
+    for(let i=1;i<=10;i++){const c=p+i,on=sel===c,rec=c==='B7';
+      h+='<button type="button" data-hole="'+c+'" aria-pressed="'+on+'" class="hole-pill h-11 rounded-[8px] border font-mono text-[13px] font-semibold '+(on?'selected':rec?'border-[color:var(--okb)] bg-[var(--okbg)] text-[color:var(--okt)]':'border-[color:var(--line)] bg-[var(--surface)] text-[color:var(--ink)]')+'">'+c+'</button>'}
+    $(g).innerHTML=h;$(f==='foroSup'?'badgeSup':'badgeInf').textContent=sel||'–'})}
+[['topGrid','foroSup'],['botGrid','foroInf']].forEach(([g,f])=>$(g).addEventListener('click',e=>{const b=e.target.closest('[data-hole]');if(!b)return;
+  $(f).value=b.dataset.hole;$(f+'Box').classList.remove('invalid');renderHoles();$(f).dispatchEvent(new Event('input',{bubbles:true}))}));
+function syncHooks(){[['gs','gsc'],['gi','gic']].forEach(([n,c])=>{const sp=val(n)==='Speciale';$(c+'Wrap').hidden=!sp})}
+function updateSummary(){const d=getDraft(),v=[d.marca,d.modello].filter(Boolean).join(' ');
+  $('hdrVeh').textContent=v?v+(d.targa?' ('+d.targa.toUpperCase()+')':''):'Nessun veicolo';
+  $('hdrHoles').textContent=(d.foroSup||'–')+' / '+(d.foroInf||'–');
+  const c=[d.operatore,d.marca,d.modello,d.altezza,d.targa,d.serie,d.foroSup,d.foroInf,d.esito],pct=Math.round(c.filter(Boolean).length/c.length*100);
+  $('pct').textContent=pct+'% compilato';$('pbar').style.width=pct+'%';
+  const nm=(ses&&ses.name)||d.operatore||'';$('avatar').textContent=nm?nm.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase():'OP';$('opName').textContent=nm||'Accedi / Account'}
+$('f').addEventListener('input',updateSummary);$('f').addEventListener('change',()=>{syncHooks();updateSummary()});
+/* ---------- finestre: account, anteprima di stampa, ingrandimento immagini ---------- */
+$('accbtn').addEventListener('click',()=>{$('accName').textContent=(ses&&ses.name)||'Non ancora acceso';$('accMail').textContent=(ses&&ses.email)||'';$('accdlg').showModal()});
+$('accclose').addEventListener('click',()=>$('accdlg').close());
+function scrollToQueue(){if(!$('qbox').hidden)$('qbox').scrollIntoView({behavior:'smooth',block:'center'})}
+$('qbtn').addEventListener('click',scrollToQueue);
+function openImageLightbox(title,src,cap){$('lbTitle').textContent=title;$('lbImg').src=src;$('lbImg').alt=title;$('lbCap').textContent=cap||'';$('lbdlg').showModal()}
+document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>openImageLightbox(b.dataset.title,b.dataset.zoom,b.dataset.cap)));
+$('lbclose').addEventListener('click',()=>$('lbdlg').close());
+function openPrintModal(){const d=getDraft(),row=(l,v)=>'<tr><th class="text-left font-medium text-[#6B7280] py-1.5 pr-4 align-top w-[42%]">'+l+'</th><td class="py-1.5 font-medium">'+(v?esc(v):'–')+'</td></tr>';
+  const sec=(t,rows)=>'<h4 class="text-[12px] font-mono uppercase tracking-wider text-[#E0121E] mt-4 mb-1">'+t+'</h4><table class="w-full text-[13px] border-t border-[#E5E7EB]"><tbody class="divide-y divide-[#F3F4F6]">'+rows+'</tbody></table>';
+  const u=x=>d[x]?d[x]+' mm':'';
+  $('sheet').innerHTML='<div class="flex items-start justify-between gap-4 pb-3 border-b-2 border-[#E0121E]"><div><h3 class="text-[18px] font-bold">Prova furgone</h3><p class="text-[12px] text-[#6B7280]">Interco Hong Kong Ltd. · '+esc(d.data||'')+'</p></div><p class="text-[12px] text-[#6B7280] text-right">Operatore<br><b class="text-[#111827]">'+esc(d.operatore||'–')+'</b></p></div>'
+   +sec('01 Veicolo',row('Marca',d.marca)+row('Modello',d.modello)+row('Altezza',d.altezza)+row('Targa',(d.targa||'').toUpperCase())+row('Serie di produzione',d.serie)+row('Telaio (VIN)',(d.vin||'').toUpperCase()))
+   +sec('02 Fori della scala',row('Foro superiore',d.foroSup)+row('Foro inferiore',d.foroInf))
+   +sec('03 Porta posteriore',row('H1 altezza centrale',u('H1'))+row('H2 altezza laterale',u('H2'))+row('L1 larghezza superiore',u('L1'))+row('L2 larghezza inferiore',u('L2'))+row('S1 spessore superiore',u('S1'))+row('S2 spessore inferiore',u('S2')))
+   +sec('04 Ganci',row('Gancio superiore',d.gs+(d.gsc?' · '+d.gsc:''))+row('Gancio inferiore',d.gi+(d.gic?' · '+d.gic:'')))
+   +sec('05 Esito',row('Esito',d.esito)+row('Note',d.note))
+   +'<p class="text-[11px] text-[#6B7280] mt-4">'+FOTO.length+(FOTO.length===1?' foto allegata':' foto allegate')+'</p>';
+  $('printdlg').showModal()}
+$('printclose').addEventListener('click',()=>$('printdlg').close());$('printgo').addEventListener('click',()=>window.print());
+
+/* ---------- tema chiaro / scuro (solo presentazione, ricordato sul dispositivo) ---------- */
+function applyTheme(t){const l=t==='light';document.documentElement.classList.toggle('light',l);try{localStorage.setItem('pf_theme',l?'light':'dark')}catch(e){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#FFFFFF':'#0E1116';
+  $('themebtn2').textContent=l?'Passa al tema scuro':'Passa al tema chiaro';$('themebtn').setAttribute('aria-label',l?'Passa al tema scuro':'Passa al tema chiaro')}
+function toggleTheme(){applyTheme(document.documentElement.classList.contains('light')?'dark':'light')}
+$('themebtn').addEventListener('click',toggleTheme);$('themebtn2').addEventListener('click',toggleTheme);
+applyTheme(document.documentElement.classList.contains('light')?'light':'dark');
+renderStepper();renderHoles();syncHooks();
 /* ---------- avvio ---------- */
 async function start(){
   BIO_OK=await bioAvail();if(ses)await lockIfNeeded();seen();
   const c=ls.get('pf_lista');if(c)setLista(c);
   if(ses&&!ses.name)await askName();if(ses&&BIO_OK&&!ls.get('pf_bio')&&!ls.get('pf_bio_no')&&!$('biooffer').open)await offerBio();$('data').value=$('data').value||today();$('operatore').value=$('operatore').value||(ses&&ses.name)||'';
-  restoreDraft();await fotoRestore();
+  restoreDraft();updateSummary();await fotoRestore();
   await render();
   if(!ses){openLogin('');return}
   if(navigator.onLine){try{await loadLista();restoreDraft()}catch(e){if(e.message==='AUTH'){reauth('Sessione scaduta: accedi di nuovo.');return}}}
@@ -493,6 +474,7 @@ async function start(){
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
 if('serviceWorker' in navigator)addEventListener('load',()=>{const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});$('updbtn').addEventListener('click',()=>location.reload());return navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})});
 (async()=>{const l=await handleLink();if(l==='ok'){await askPassword();unlocked=true;await afterLogin()}await start();if(l==='err'&&!ses)openLogin('Il link è scaduto o già usato. Scrivi la tua email e tocca «Password dimenticata o primo accesso» per riceverne uno nuovo.')})();
+
 </script>
 </body>
 </html>
