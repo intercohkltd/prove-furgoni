@@ -17,7 +17,15 @@ html.light{color-scheme:light;--bg:#F8F9FA;--surface:#FFFFFF;--inset:#F8F9FA;--i
 body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 .tabular-nums{font-variant-numeric:tabular-nums}
 ::placeholder{color:var(--ph);opacity:1}
-select option{background:var(--surface);color:var(--ink)}
+.pick-btn{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;cursor:pointer;border-radius:8px}
+.pick-btn:disabled{cursor:not-allowed}
+#pickov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+#pickov .pk{background:var(--surface);color:var(--ink);border:1px solid var(--line);width:100%;max-width:520px;border-radius:14px 14px 0 0;max-height:75vh;display:flex;flex-direction:column}
+#pickov .pkh{padding:14px 16px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+#pickov .pkl{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:6px 0 12px}
+#pickov .pki{display:block;width:100%;text-align:left;min-height:48px;padding:10px 16px;font-size:15px;background:transparent;border:0;color:var(--ink)}
+#pickov .pki:hover{background:var(--hover)}
+#pickov .pki[aria-selected=true]{font-weight:700;color:var(--redtext)}
 .interco-input{transition:border-color .15s ease,box-shadow .15s ease}
 .interco-input:focus,select.interco-input:focus{outline:none;border-color:#E0121E;box-shadow:0 0 0 3px rgba(224,18,30,.25)}
 .interco-input:disabled{background:var(--fieldoff);color:var(--fieldoff-t)}
@@ -241,6 +249,22 @@ function ref(){const r=cur();
   updateSummary();}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 selM.addEventListener('change',modelli);selMo.addEventListener('change',altezze);
+/* ---------- selettore a lista scorrevole (Android: il menu nativo non scorre) ---------- */
+function pickable(sel,title){const w=document.createElement('div');w.style.position='relative';sel.parentNode.insertBefore(w,sel);w.appendChild(sel);sel.style.pointerEvents='none';sel.tabIndex=-1;
+  const b=document.createElement('button');b.type='button';b.className='pick-btn';b.setAttribute('aria-label',title);w.appendChild(b);
+  const sync=()=>{b.disabled=sel.disabled};sync();new MutationObserver(sync).observe(sel,{attributes:true,attributeFilter:['disabled']});
+  b.addEventListener('click',()=>{if(sel.disabled)return;
+    const ov=document.createElement('div');ov.id='pickov';
+    const close=()=>{ov.remove();b.focus()};
+    ov.innerHTML='<div class="pk" role="dialog" aria-label="'+esc(title)+'"><div class="pkh"><span>'+esc(title)+'</span><button type="button" class="pki" style="width:auto;min-height:40px" data-x>Chiudi</button></div><div class="pkl"></div></div>';
+    const l=ov.querySelector('.pkl');
+    [...sel.options].forEach(o=>{const i=document.createElement('button');i.type='button';i.className='pki';i.textContent=o.text;i.setAttribute('aria-selected',String(o.value===sel.value&&o.value!==''));
+      i.addEventListener('click',()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));ov.remove();b.focus()});l.appendChild(i)});
+    ov.addEventListener('click',e=>{if(e.target===ov||e.target.hasAttribute('data-x'))close()});
+    ov.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+    document.body.appendChild(ov);const s=l.querySelector('[aria-selected=true]');if(s)s.scrollIntoView({block:'center'})})}
+pickable(selM,'Scegli la marca');pickable(selMo,'Scegli il modello');
+
 const REQ=['data','operatore','marca','modello','targa','serie','foroSup','foroInf'];
 const STEP_OF={data:1,operatore:1,marca:1,modello:1,targa:1,serie:1,foroSup:2,foroInf:2};
 function val(n){const e=document.querySelector('[name='+n+']:checked');if(e)return e.value;const i=$(n);return i?i.value:''}
