@@ -492,8 +492,9 @@ async function start(){
   restoreDraft();updateSummary();await fotoRestore();
   await render();
   if(!ses){openLogin('');return}
-  if(navigator.onLine){try{await loadLista();restoreDraft()}catch(e){if(e.message==='AUTH'){reauth('Sessione scaduta: accedi di nuovo.');return}}}
-  if(!DB.length){$('listmsg').hidden=false}else $('listmsg').hidden=true;
+  let okNet=false;
+  if(navigator.onLine){try{await loadLista();okNet=true;restoreDraft()}catch(e){if(e.message==='AUTH'){reauth('Sessione scaduta: accedi di nuovo.');return}}}
+  if(!DB.length){$('listmsg').textContent=okNet?'Il tuo account non è abilitato a vedere la lista dei veicoli. Contatta l’amministratore.':'La lista dei veicoli non è ancora sul dispositivo. Collegati alla rete una volta e riapri l’app.';$('listmsg').hidden=false}else $('listmsg').hidden=true;
   sync();}
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
 if('serviceWorker' in navigator)addEventListener('load',()=>{const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false});$('updbtn').addEventListener('click',()=>location.reload());return navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})});
